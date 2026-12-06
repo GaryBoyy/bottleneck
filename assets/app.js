@@ -550,14 +550,14 @@
   function renderPast(){
     var past = EVENTS.past || [], graded = past.filter(function(e){ return e.grade; }), n = {right:0, partly:0, wrong:0};
     graded.forEach(function(e){ n[e.grade]++; });
-    var live = graded.filter(function(e){ return EVENTS.liveSince && e.when >= EVENTS.liveSince; }), liveRight = live.filter(function(e){ return e.grade === "right"; }).length;
+    var live = graded.filter(function(e){ return EVENTS.liveSince && e.when >= EVENTS.liveSince; });
     var tot = graded.length || 1;
     $("score").innerHTML =
       '<div class="score"><div class="score-nums">' + ["right", "partly", "wrong"].map(function(g){ return '<span class="score-n"><b class="g-' + g + '">' + n[g] + '</b> ' + GRADE[g].toLowerCase() + '</span>'; }).join("") +
         '<span class="score-pct">' + Math.round(n.right / tot * 100) + '% right</span></div>' +
         '<div class="score-bar" aria-hidden="true">' + ["right", "partly", "wrong"].map(function(g){ return '<i class="g-' + g + '" style="width:' + (n[g] / tot * 100).toFixed(1) + '%"></i>'; }).join("") + '</div>' +
         '<div class="seg" role="group" aria-label="Filter past calls" id="gradeSeg">' + [["all", "All"], ["right", "Right"], ["partly", "Partly"], ["wrong", "Wrong"]].map(function(f){ return '<button type="button" data-g="' + f[0] + '" aria-pressed="' + (calFilter === f[0]) + '">' + f[1] + '</button>'; }).join("") + '</div></div>' +
-      '<p class="note">' + (live.length ? 'Since ' + fmtLong(EVENTS.liveSince) + ', ' + liveRight + ' of ' + live.length + ' calls were right. ' : '') +
+      '<p class="note">' + (live.length ? 'Live calls since ' + fmtLong(EVENTS.liveSince) + ': ' + ["right", "partly", "wrong"].map(function(g){ return live.filter(function(e){ return e.grade === g; }).length + ' ' + g; }).join(", ") + '. ' : '') +
         'Calls on events before ' + fmtLong(EVENTS.liveSince) + ' were added later, using only what was known before each event.</p>';
     var shownPast = past.filter(function(e){ return calFilter === "all" || e.grade === calFilter; }), cur = "", html = "";
     shownPast.forEach(function(e){
