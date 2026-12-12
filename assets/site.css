@@ -509,7 +509,7 @@ table{border-collapse:collapse;width:100%}
   .brand-name{display:none}
   .nav a{padding:16px 7px 14px;font-size:.875rem}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
 
 /* ---------- Upcoming events: home strip and calendar ---------- */
 .next{margin:0 0 60px}
@@ -585,3 +585,108 @@ table{border-collapse:collapse;width:100%}
 .score .seg{justify-self:start}
 #pastCalls .note{margin:0 0 4px}
 .ev-mh{margin:28px 0 10px}
+
+/* ---------- Motion. JS adds .anim to <html> only when the visitor allows motion. ---------- */
+/* Page transitions between pages of the site; the clicked post title becomes the headline. */
+@view-transition{navigation:auto}
+.site-head{view-transition-name:site-head}
+.post-title{view-transition-name:post-title}
+::view-transition-group(root){animation-duration:.28s}
+::view-transition-group(post-title){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(post-title),::view-transition-new(post-title){height:100%;width:auto;object-fit:contain;object-position:left top}
+
+/* 1. Timeline: cards slide in, their dots pop, and a dot rides the account line. */
+.anim .tl-card{opacity:0;transform:translateX(26px);transition:opacity .55s ease,transform .65s cubic-bezier(.2,.7,.2,1),border-color .15s ease}
+.anim .tl-card.in{opacity:1;transform:none}
+.anim .tl-dot{transform:scale(0)}
+.anim .tl-dot.in{transform:none;animation:tlpop .5s cubic-bezier(.3,1.7,.5,1) .12s backwards}
+.anim .tl-dot.in.on{transform:scale(1.6)}
+@keyframes tlpop{from{transform:scale(0)}}
+.tl-here text{font-size:10px;font-weight:600;fill:var(--accent-ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+
+/* 3. Map glyphs are animated in JS. */
+
+/* 4. Charts: lines draw, numbered markers drop in, end labels fade up. */
+.chart .ln{transition:stroke-dashoffset 1.6s cubic-bezier(.35,.1,.2,1)}
+.anim .chart.pre .marks > *,.anim .chart.pre .ends{opacity:0}
+.anim .chart.go .marks > *{animation:mkdrop .55s cubic-bezier(.3,1.5,.5,1) backwards}
+.anim .chart.go .ends{animation:fadeup .6s ease 1.3s backwards}
+@keyframes mkdrop{from{opacity:0;transform:translateY(-12px)}}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}}
+
+/* 5. The logo bands squeeze toward the middle as you read a post, then spring back at the end. */
+.mark path{transition:transform .25s ease-out}
+.mark path:nth-child(1){transform:translateY(calc(var(--s,0) * 7px))}
+.mark path:nth-child(2){transform:translateY(calc(var(--s,0) * 3.5px))}
+.mark path:nth-child(4){transform:translateY(calc(var(--s,0) * -3.5px))}
+.mark path:nth-child(5){transform:translateY(calc(var(--s,0) * -7px))}
+.mark.rest path{transition:transform .8s cubic-bezier(.3,1.9,.4,1)}
+
+/* 6. Calendar: rows rise in, the score bar fills, grades stamp down. */
+.anim .evs .ev{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.anim .evs .ev.in{opacity:1;transform:none}
+.anim .score-bar{clip-path:inset(0 100% 0 0);transition:clip-path 1.3s cubic-bezier(.3,.7,.2,1)}
+.anim .score-bar.in{clip-path:inset(0 0 0 0)}
+.anim .ev.past .grade{opacity:0}
+.anim .ev.past.in .grade{opacity:1;animation:stamp .5s cubic-bezier(.3,1.6,.5,1) .25s backwards}
+@keyframes stamp{from{opacity:0;transform:scale(1.9) rotate(-10deg)}}
+.cd-big{font-variant-numeric:tabular-nums}
+
+/* 7. Headlines squeeze from wide and short to condensed and tall. The line box never changes size, so nothing below moves. */
+.sq{line-height:0;animation:squeeze .9s linear backwards} /* line-height 0: the heading itself sets the row height */
+/* Each step pairs a letter width with the size that keeps the line exactly as long (measured from Archivo). */
+@keyframes squeeze{
+  0%{font-stretch:125%;font-size:.646em}
+  10.6%{font-stretch:116%;font-size:.7em}
+  22.5%{font-stretch:107%;font-size:.763em}
+  36.8%{font-stretch:98%;font-size:.836em}
+  55.3%{font-stretch:89%;font-size:.91em;animation-timing-function:cubic-bezier(.25,.5,.5,1)}
+  100%{font-stretch:80%;font-size:1em}
+}
+.vt .sq{animation:none} /* arriving by page transition, the title is already moving */
+.intro .sq{animation-play-state:paused}
+
+/* 8. Filters glide (moved in JS). */
+.anim .gliding .tl-card,.anim .gliding .evs .ev{transition:none}
+#pastList{position:relative}
+.ghost{z-index:0}
+
+/* 9. The live bottleneck under the header. */
+.flow{position:relative;border-bottom:1px solid var(--rule);background:var(--surface-2);overflow:hidden}
+.flow canvas{display:block;width:100%;height:92px}
+.fl-links{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.fl-links a{position:relative;padding:5px 6px 10px;text-align:center;text-decoration:none;font-family:var(--f-display);line-height:1.2;min-width:0}
+.fl-links a::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:92px} /* the neck above is part of the link */
+.fl-n{display:block;font-stretch:80%;font-weight:600;font-size:.8125rem;color:var(--ink-2);transition:color .15s ease}
+.fl-l{display:block;margin-top:1px;font-size:.75rem;color:var(--muted)}
+.fl-links a.max .fl-l{color:var(--accent-ink);font-weight:600}
+.fl-links a:hover .fl-n,.fl-links a:focus-visible .fl-n{color:var(--accent-ink)}
+.fl-links a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.fl-btn{position:absolute;right:6px;top:6px;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);cursor:pointer}
+.fl-btn:hover{color:var(--ink)}
+.fl-btn svg{width:11px;height:11px;fill:currentColor}
+.fl-btn .fl-play,.fl-btn.is-paused .fl-pause{display:none}
+.fl-btn.is-paused .fl-play{display:block}
+.layer{scroll-margin:80px}
+.layer.hl{box-shadow:inset 3px 0 0 var(--accent);padding-left:16px;margin-left:-16px}
+@media (max-width:640px){
+  .flow canvas{height:64px}
+  .fl-links a::before{height:64px}
+  .fl-links a{padding:3px 2px 8px}
+  .fl-links a .fl-n,.fl-links a .fl-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .fl-links a.max .fl-n{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-size:.6875rem;color:var(--accent-ink)}
+}
+
+/* 10. Opening animation, home page, once per visit. */
+.intro-ov{display:none}
+.intro .intro-ov{display:block;position:fixed;inset:0;z-index:100;overflow:hidden}
+.intro-ov i{position:absolute;inset:0;background:var(--bg)}
+.intro-ov svg{position:absolute;overflow:visible}
+.intro-ov path{fill:var(--ink)}
+.intro-ov path.c{fill:var(--accent)}
+.intro .site-head .mark{visibility:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important;animation:none!important}
+  @view-transition{navigation:none}
+}

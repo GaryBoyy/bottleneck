@@ -23,6 +23,102 @@
   function cls(v){ return v > 0 ? "up" : (v < 0 ? "down" : ""); }
   function cls0(v){ return cls(Math.round(v)); }
 
+  /* ---------- motion: everything below is skipped when the visitor asks for reduced motion ---------- */
+  var MOTION = !!(window.IntersectionObserver && window.requestAnimationFrame && window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if(MOTION) document.documentElement.classList.add("anim");
+  function onView(els, cb, margin){
+    if(!MOTION) return;
+    var io = new IntersectionObserver(function(list){ list.forEach(function(en){ if(en.isIntersecting){ io.unobserve(en.target); cb(en.target); } }); }, {rootMargin: margin || "0px 0px -8% 0px"});
+    Array.prototype.forEach.call(els, function(el){ io.observe(el); });
+  }
+  /* Runs once the opening animation has cleared, or right away when there is none. */
+  function afterIntro(cb){ if(document.documentElement.classList.contains("intro")) document.addEventListener("introdone", cb, {once:true}); else cb(); }
+  /* Headline text is wrapped so CSS can squeeze it from wide to condensed. */
+  function sq(html){ return '<span class="sq">' + html + '</span>'; }
+  /* Pin the headline's final line breaks while it squeezes, so no word hops between rows partway. */
+  function pinLines(){
+    if(!MOTION || !document.fonts || !document.fonts.check('720 20px Archivo')) return;
+    document.querySelectorAll(".sq").forEach(function(s){
+      var an = s.getAnimations ? s.getAnimations()[0] : null, tx = s.firstChild, txt = s.textContent;
+      if(!an || !tx || tx.nodeType !== 3) return;
+      var at = an.currentTime, rg = document.createRange(), rows = [], from = 0, last = null;
+      an.currentTime = 899.9;
+      for(var i = 0; i < txt.length; i++){
+        if(txt.charAt(i) === " " || (i && txt.charAt(i - 1) !== " ")) continue;
+        rg.setStart(tx, i); rg.setEnd(tx, i + 1);
+        var x = rg.getBoundingClientRect().left;
+        if(last !== null && x < last){ rows.push(txt.slice(from, i).trim()); from = i; }
+        last = x;
+      }
+      rows.push(txt.slice(from));
+      an.currentTime = at || 0;
+      s.innerHTML = rows.map(esc).join(" <br>"); s.style.whiteSpace = "nowrap"; s.parentNode.style.overflowX = "clip";
+      function free(){ s.textContent = txt; s.style.whiteSpace = ""; s.parentNode.style.overflowX = ""; }
+      an.onfinish = free; an.oncancel = free;
+    });
+  }
+  /* Filters glide: what stays slides to its new place, what leaves fades out, what arrives rises in. */
+  function glide(box, sel, render){
+    if(!MOTION || !box.animate || !box.children.length){ render(); return; }
+    var each = Array.prototype.forEach, vh = window.innerHeight, old = {}, plan = [], late = 0;
+    function near(r){ return r.bottom > -60 && r.top < vh + 60; }
+    each.call(box.querySelectorAll(sel), function(el){ var r = el.getBoundingClientRect(); if(near(r) && !el.classList.contains("ghost")) old[el.getAttribute("data-g")] = {r:r, el:el}; });
+    box.classList.add("gliding");
+    render();
+    each.call(box.querySelectorAll(sel), function(el){ if(near(el.getBoundingClientRect())) el.classList.add("in"); });
+    var now = box.getBoundingClientRect();
+    each.call(box.querySelectorAll(sel), function(el){
+      var r = el.getBoundingClientRect(), g = el.getAttribute("data-g"), o = old[g];
+      if(near(r)) plan.push({el:el, o:o, dx:o ? o.r.left - r.left : 0, dy:o ? o.r.top - r.top : 0});
+      if(o) delete old[g];
+    });
+    var soft = "cubic-bezier(.2,.8,.2,1)";
+    plan.forEach(function(p){
+      if(!p.o) p.el.animate([{opacity:0, transform:"translateY(18px)"}, {opacity:1, transform:"none"}], {duration:380, delay:Math.min(late++ * 35, 245), fill:"backwards", easing:soft});
+      else if(Math.abs(p.dx) + Math.abs(p.dy) > 1) p.el.animate([{transform:"translate(" + p.dx + "px," + p.dy + "px)"}, {transform:"none"}], {duration:520, easing:soft});
+    });
+    Object.keys(old).forEach(function(k){
+      var o = old[k], c = o.el.cloneNode(true);
+      c.className += " in ghost"; c.removeAttribute("href"); c.removeAttribute("data-g"); c.removeAttribute("data-k"); c.setAttribute("aria-hidden", "true");
+      c.style.cssText = "position:absolute;margin:0;pointer-events:none;left:" + (o.r.left - now.left) + "px;top:" + (o.r.top - now.top) + "px;width:" + o.r.width + "px";
+      box.appendChild(c);
+      c.animate([{opacity:1, transform:"none"}, {opacity:0, transform:"scale(.97)"}], {duration:120, fill:"forwards", easing:"ease-out"}).onfinish = function(){ c.remove(); };
+    });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ box.classList.remove("gliding"); }); });
+  }
+  function easeOut(t){ return 1 - Math.pow(1 - t, 3); }
+  function easeBack(t){ var c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  function tween(ms, step, done, ease){
+    var t0 = performance.now(), fn = ease || easeOut;
+    function f(now){ var t = Math.min(1, (now - t0) / ms); step(fn(t)); if(t < 1) requestAnimationFrame(f); else if(done) done(); }
+    requestAnimationFrame(f);
+  }
+  var NUM = /^([+\u2212-]?)(\d+(?:\.\d+)?)(.*)$/;
+  function countUps(sel){
+    if(!MOTION) return;
+    var els = Array.prototype.filter.call(document.querySelectorAll(sel), function(el){ return NUM.test(el.textContent); });
+    els.forEach(function(el){ var m = el.textContent.match(NUM); el.setAttribute("data-final", el.textContent); el.textContent = m[1] + (0).toFixed((m[2].split(".")[1] || "").length) + m[3]; });
+    afterIntro(function(){ onView(els, function(el){
+      var txt = el.getAttribute("data-final"), m = txt.match(NUM), num = parseFloat(m[2]), dec = (m[2].split(".")[1] || "").length;
+      tween(900, function(k){ el.textContent = m[1] + (num * k).toFixed(dec) + m[3]; }, function(){ el.textContent = txt; });
+    }, "0px"); });
+  }
+  /* Page transitions: the clicked post title becomes the next page's headline. */
+  if(MOTION){
+    document.addEventListener("click", function(e){
+      if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest) return;
+      var a = e.target.closest("a[href]"); if(!a || a.getAttribute("href").indexOf("posts/") === -1) return;
+      var t = a.querySelector(".ttl, .pt") || (a.parentNode && a.parentNode.classList && a.parentNode.classList.contains("latest-title") ? a : null);
+      if(!t) return;
+      document.querySelectorAll(".post-title").forEach(function(h){ h.style.viewTransitionName = "none"; });
+      t.style.viewTransitionName = "post-title";
+    });
+    window.addEventListener("pageshow", function(){
+      document.querySelectorAll(".ttl, .pt, .latest-title a").forEach(function(el){ el.style.viewTransitionName = ""; });
+      document.querySelectorAll(".post-title").forEach(function(h){ h.style.viewTransitionName = ""; });
+    });
+  }
+
   var POSTS = (window.POSTS || []).slice().sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   var BY_ID = {};
   POSTS.forEach(function(p, i){
@@ -90,7 +186,7 @@
     var p = POSTS[0];
     $("latest").innerHTML =
       '<p class="meta"><span class="cat new">Latest</span><span class="sep" aria-hidden="true"></span><span class="cat">' + CAT[p.cat] + '</span><span class="sep" aria-hidden="true"></span><time datetime="' + p.date + '">' + fmtMid(p.date) + '</time></p>' +
-      '<h1 class="latest-title"><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></h1>' +
+      '<h1 class="latest-title"><a href="' + postUrl(p) + '">' + sq(esc(p.title)) + '</a></h1>' +
       '<p class="dek">' + esc(p.dek) + '</p>' +
       '<div class="row">' + (p.allTickers.length ? '<div class="chips">' + p.allTickers.map(chipLink).join("") + '</div>' : '') + '<a class="more" href="' + postUrl(p) + '">Read the post <span aria-hidden="true">&rarr;</span></a></div>';
   }
@@ -135,6 +231,12 @@
     return true;
   }
   var shown = [];
+  function filterTimeline(){
+    glide($("tl"), ".tl-card,.tl-mh", function(){
+      renderTimeline(); drawSpine(); /* measure the line before anything starts moving */
+      var line = $("tl").querySelector(".tl-svg"); if(MOTION && line && line.animate) line.animate([{opacity:.25}, {opacity:1}], {duration:420, easing:"ease-out"});
+    });
+  }
   function renderTimeline(){
     shown = POSTS.filter(matches);
     var filtered = state.cat !== "all" || state.q || state.ticker;
@@ -143,12 +245,12 @@
     var cur = "";
     shown.forEach(function(p, k){
       var d = parts(p.date), key = d.y + "-" + d.m;
-      if(key !== cur){ html += '<div class="tl-row"><h3 class="month-h tl-mh">' + MONTHS[d.m] + " " + d.y + '</h3></div>'; cur = key; }
+      if(key !== cur){ html += '<div class="tl-row"><h3 class="month-h tl-mh" data-g="m' + key + '">' + MONTHS[d.m] + " " + d.y + '</h3></div>'; cur = key; }
       var trades = (TRADES_BY_POST[p.id] || []).map(tradeBadge).join(""), since = "";
       (p.spec || []).forEach(function(t){ var c = sinceChange(t, p.date); if(c != null) since += '<span class="since ' + cls0(c) + '">' + esc(t) + " " + signed(c, 0) + ' since</span>'; });
       var tks = p.allTickers.slice(0, 4).map(function(t){ return '<span class="chip">' + esc(t) + '</span>'; }).join("");
       if(p.allTickers.length > 4) tks += '<span class="chip">+' + (p.allTickers.length - 4) + '</span>';
-      html += '<div class="tl-row"><a class="tl-card" href="' + postUrl(p) + '" data-k="' + k + '">' +
+      html += '<div class="tl-row"><a class="tl-card" href="' + postUrl(p) + '" data-k="' + k + '" data-g="' + p.id + '">' +
         '<div class="tl-meta"><time class="d" datetime="' + p.date + '">' + fmtShort(p.date) + '</time><span class="label">' + CAT[p.cat] + '</span>' + (trades ? '<span class="trades">' + trades + '</span>' : '') + '</div>' +
         '<h4 class="ttl">' + esc(p.title) + '</h4><p class="dk">' + esc(p.dek) + '</p>' +
         ((tks || since) ? '<div class="tl-foot">' + tks + since + '</div>' : '') + '</a></div>';
@@ -162,17 +264,22 @@
       af.hidden = false;
       af.innerHTML = '<span>Posts about</span><button type="button" class="clear" id="clearTicker" aria-label="Clear ticker filter ' + esc(state.ticker) + '">' + esc(state.ticker) + ' <span aria-hidden="true">&times;</span></button>' +
         (THESES[state.ticker] ? '<a class="more" href="' + thesisUrl(state.ticker) + '">Thesis page <span aria-hidden="true">&rarr;</span></a>' : '');
-      $("clearTicker").addEventListener("click", function(){ history.replaceState(null, "", location.pathname); state.ticker = null; renderTimeline(); });
+      $("clearTicker").addEventListener("click", function(){ history.replaceState(null, "", location.pathname); state.ticker = null; filterTimeline(); });
     } else { af.hidden = true; af.innerHTML = ""; }
     document.querySelectorAll("#seg button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === state.cat)); });
-    requestAnimationFrame(drawSpine);
+    if(!$("tl").classList.contains("gliding")) requestAnimationFrame(drawSpine);
+    onView($("tl").querySelectorAll(".tl-card"), function(c){
+      c.classList.add("in");
+      var dot = document.querySelector('.tl-dot[data-k="' + c.getAttribute("data-k") + '"]'); if(dot) dot.classList.add("in");
+    });
   }
   function drawSpine(){
     var tl = $("tl"); if(!tl) return;
     var svg = tl.querySelector(".tl-svg"); if(!svg) return;
     var W = parseFloat(getComputedStyle(tl).getPropertyValue("--spine")) || 220;
-    var top = tl.getBoundingClientRect().top, H = tl.offsetHeight;
-    function midY(el){ var r = el.getBoundingClientRect(); return r.top - top + r.height / 2; }
+    var H = tl.offsetHeight;
+    /* Resting position inside the timeline, unaffected by anything that is mid-animation. */
+    function midY(el){ var y = el.offsetHeight / 2; for(var n = el; n && n !== tl; n = n.offsetParent) y += n.offsetTop; return y; }
     var anchors = [{date:ASOF, y:midY(tl.querySelector(".tl-now p")), kind:"now"}];
     tl.querySelectorAll(".tl-card").forEach(function(c){
       var p = shown[+c.getAttribute("data-k")];
@@ -181,12 +288,13 @@
     anchors.push({date:SERIES.dates[0], y:midY(tl.querySelector(".tl-start p")), kind:"start"});
     var lo = Math.min(0, Math.min.apply(null, SERIES.acct)), hi = Math.max.apply(null, SERIES.acct), pad = W < 120 ? 6 : 14;
     function X(v){ return pad + (v - lo) / (hi - lo) * (W - pad * 2); }
-    var pts = [];
+    var pts = [], cardIn = {};
+    tl.querySelectorAll(".tl-card.in").forEach(function(c){ cardIn[c.getAttribute("data-k")] = 1; });
     for(var i = 0; i < anchors.length; i++){
-      var A = anchors[i]; pts.push([X(acctOn(A.date)), A.y]);
+      var A = anchors[i]; pts.push([X(acctOn(A.date)), A.y, A.date, acctOn(A.date)]);
       var B = anchors[i + 1]; if(!B) break;
       var tA = toT(A.date), tB = toT(B.date); if(tA <= tB) continue;
-      for(var j = idxOn(A.date); j >= 0 && TS[j] > tB; j--){ if(TS[j] >= tA) continue; pts.push([X(SERIES.acct[j]), A.y + (tA - TS[j]) / (tA - tB) * (B.y - A.y)]); }
+      for(var j = idxOn(A.date); j >= 0 && TS[j] > tB; j--){ if(TS[j] >= tA) continue; pts.push([X(SERIES.acct[j]), A.y + (tA - TS[j]) / (tA - tB) * (B.y - A.y), SERIES.dates[j], SERIES.acct[j]]); }
     }
     var line = pts.map(function(p, i){ return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
     var x0 = X(0), s = "";
@@ -196,18 +304,54 @@
       s += '<line x1="' + x + '" x2="' + x + '" y1="' + (anchors[0].y + 14) + '" y2="' + H + '" stroke="' + (v === 0 ? "var(--rule-2)" : "var(--grid)") + '" stroke-width="1"/>';
       if(W >= 120) s += '<text x="' + x + '" y="' + (anchors[0].y - 10) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + (v === 0 ? "0%" : "+" + v + "%") + '</text>';
     });
-    s += '<path d="' + line + "L" + x0.toFixed(1) + " " + pts[pts.length - 1][1].toFixed(1) + "L" + x0.toFixed(1) + " " + pts[0][1].toFixed(1) + 'Z" fill="var(--accent)" fill-opacity=".07"/>';
-    s += '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<defs><clipPath id="tlClip"><rect x="-40" y="0" width="' + (W + 80) + '" height="' + H + '"/></clipPath></defs>';
+    s += '<path clip-path="url(#tlClip)" d="' + line + "L" + x0.toFixed(1) + " " + pts[pts.length - 1][1].toFixed(1) + "L" + x0.toFixed(1) + " " + pts[0][1].toFixed(1) + 'Z" fill="var(--accent)" fill-opacity=".07"/>';
+    s += '<path class="tl-line" d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
     anchors.forEach(function(A){
       var x = X(acctOn(A.date)), y = A.y, xs = x.toFixed(1), ys = y.toFixed(1);
       if(A.kind === "now"){ s += '<circle cx="' + xs + '" cy="' + ys + '" r="6" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/><line x1="' + (x + 8).toFixed(1) + '" x2="' + (W + 12) + '" y1="' + ys + '" y2="' + ys + '" stroke="var(--accent)" stroke-width="1"/>'; return; }
       if(A.kind === "start"){ s += '<circle cx="' + xs + '" cy="' + ys + '" r="4" fill="var(--bg)" stroke="var(--rule-2)" stroke-width="2"/><line x1="' + (x + 6).toFixed(1) + '" x2="' + (W + 12) + '" y1="' + ys + '" y2="' + ys + '" stroke="var(--rule-2)" stroke-width="1"/>'; return; }
       s += '<line x1="' + (x + 6).toFixed(1) + '" x2="' + (W + 12) + '" y1="' + ys + '" y2="' + ys + '" stroke="var(--rule-2)" stroke-width="1"/>';
-      s += A.trade ? '<circle class="tl-dot" data-k="' + A.k + '" cx="' + xs + '" cy="' + ys + '" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>'
-                   : '<circle class="tl-dot" data-k="' + A.k + '" cx="' + xs + '" cy="' + ys + '" r="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>';
+      var dc = "tl-dot" + (!MOTION || cardIn[A.k] ? " in" : "");
+      s += A.trade ? '<circle class="' + dc + '" data-k="' + A.k + '" cx="' + xs + '" cy="' + ys + '" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>'
+                   : '<circle class="' + dc + '" data-k="' + A.k + '" cx="' + xs + '" cy="' + ys + '" r="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>';
     });
+    if(MOTION) s += '<g class="tl-here" visibility="hidden"><circle r="5.5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2.5"/>' + (W >= 120 ? '<text x="10" dy="0.32em"></text>' : '') + '</g>';
     svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.innerHTML = s;
+    spine = null;
+    if(MOTION){
+      var cum = [0];
+      for(var q = 1; q < pts.length; q++) cum.push(cum[q - 1] + Math.sqrt(Math.pow(pts[q][0] - pts[q - 1][0], 2) + Math.pow(pts[q][1] - pts[q - 1][1], 2)));
+      spine = {pts:pts, cum:cum, total:cum[cum.length - 1], W:W, line:svg.querySelector(".tl-line"), clip:svg.querySelector("#tlClip rect"), here:svg.querySelector(".tl-here"), lab:svg.querySelector(".tl-here text")};
+      spine.line.style.strokeDasharray = spine.total.toFixed(1);
+      scrollSpine();
+    }
+  }
+  /* The account line draws itself down the timeline as you read, with a dot marking where you are. */
+  var spine = null, spineTick = false;
+  function scrollSpine(){
+    spineTick = false;
+    if(!spine) return;
+    var tl = $("tl"), r = tl.getBoundingClientRect(), P = spine.pts, n = P.length;
+    var atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    var target = atEnd ? Infinity : window.innerHeight * 0.62 - r.top, len, x, y, d, v;
+    if(target <= P[0][1]){ len = 0; x = P[0][0]; y = P[0][1]; d = P[0][2]; v = P[0][3]; }
+    else if(target >= P[n - 1][1]){ len = spine.total; x = P[n - 1][0]; y = P[n - 1][1]; d = P[n - 1][2]; v = P[n - 1][3]; }
+    else {
+      var i = 0; while(i < n - 2 && P[i + 1][1] <= target) i++;
+      var a = P[i], b = P[i + 1], t = (target - a[1]) / Math.max(1e-6, b[1] - a[1]);
+      len = spine.cum[i] + t * (spine.cum[i + 1] - spine.cum[i]); x = a[0] + t * (b[0] - a[0]); y = target; d = (t < 0.5 ? a : b)[2]; v = a[3] + t * (b[3] - a[3]);
+    }
+    spine.line.style.strokeDashoffset = (spine.total - len).toFixed(1);
+    spine.clip.setAttribute("height", Math.max(0, y).toFixed(1));
+    spine.here.setAttribute("visibility", len > 1 && len < spine.total - 1 ? "visible" : "hidden");
+    spine.here.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")");
+    if(spine.lab){
+      var left = x > spine.W - 96;
+      spine.lab.setAttribute("x", left ? -10 : 10); spine.lab.setAttribute("text-anchor", left ? "end" : "start");
+      spine.lab.textContent = fmtDay(d) + " \u00b7 " + signed(v, 0);
+    }
   }
   function initHome(){
     var h = (location.hash || "").replace(/^#/, "");
@@ -230,10 +374,12 @@
       if(c){ var d = document.querySelector('.tl-dot[data-k="' + c.getAttribute("data-k") + '"]'); if(d) d.classList.add("on"); }
     });
     $("tl").addEventListener("mouseleave", function(){ var on = document.querySelector(".tl-dot.on"); if(on) on.classList.remove("on"); });
-    document.querySelectorAll("#seg button").forEach(function(b){ b.addEventListener("click", function(){ state.cat = b.getAttribute("data-cat"); renderTimeline(); }); });
-    $("q").addEventListener("input", function(e){ state.q = e.target.value.trim().toLowerCase(); renderTimeline(); });
-    $("clearAll").addEventListener("click", function(){ state.cat = "all"; state.q = ""; $("q").value = ""; state.ticker = null; history.replaceState(null, "", location.pathname); renderTimeline(); });
+    document.querySelectorAll("#seg button").forEach(function(b){ b.addEventListener("click", function(){ state.cat = b.getAttribute("data-cat"); filterTimeline(); }); });
+    $("q").addEventListener("input", function(e){ state.q = e.target.value.trim().toLowerCase(); filterTimeline(); });
+    $("clearAll").addEventListener("click", function(){ state.cat = "all"; state.q = ""; $("q").value = ""; state.ticker = null; history.replaceState(null, "", location.pathname); filterTimeline(); });
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawSpine);
+    if(MOTION) window.addEventListener("scroll", function(){ if(!spineTick){ spineTick = true; requestAnimationFrame(scrollSpine); } }, {passive:true});
+    countUps("#snapshot .kpi .v");
     setInterval(renderNext, 30000);
   }
 
@@ -252,6 +398,12 @@
       });
     }
     bar.querySelector("svg").innerHTML = s;
+    var mark = document.querySelector(".site-head .mark");
+    if(MOTION && mark){
+      var done = p >= 0.985;
+      mark.classList.toggle("rest", done);
+      mark.style.setProperty("--s", done ? "0" : p.toFixed(3));
+    }
   }
   function initPost(){
     $("progress").hidden = false;
@@ -283,9 +435,10 @@
       var tx = X(Date.UTC(lastP.y, mo, 1));
       s += '<text x="' + tx.toFixed(1) + '" y="' + (H - 8) + '" font-size="11" fill="var(--muted)">' + MON[mo] + '</text><line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih + 4) + '" stroke="var(--rule-2)"/>';
     }
-    opts.series.slice().reverse().forEach(function(se){ s += '<path d="' + path(se.vals) + '" fill="none" stroke="' + se.color + '" stroke-width="' + (se.main ? 2.25 : 2) + '" stroke-linejoin="round" stroke-linecap="round"/>'; });
+    opts.series.slice().reverse().forEach(function(se){ s += '<path class="ln" d="' + path(se.vals) + '" fill="none" stroke="' + se.color + '" stroke-width="' + (se.main ? 2.25 : 2) + '" stroke-linejoin="round" stroke-linecap="round"/>'; });
     var n = TS.length - 1;
     if(opts.endLabels && !narrow){
+      s += '<g class="ends">';
       var placed = [];
       opts.series.forEach(function(se){
         var ey = Y(se.vals[n]), ly = ey;
@@ -295,13 +448,24 @@
         s += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4" fill="' + se.color + '" stroke="var(--surface)" stroke-width="2"/>';
         s += '<text x="' + (ex + 14) + '" y="' + ly.toFixed(1) + '" dy="0.32em" font-size="12" fill="' + (se.main ? "var(--ink)" : "var(--ink-2)") + '"><tspan font-weight="650" style="font-variant-numeric:tabular-nums">' + signed(se.vals[n], 1) + '</tspan><tspan dx="6" fill="var(--muted)">' + se.short + '</tspan></text>';
       });
+      s += '</g>';
     }
     s += '<g class="hover" visibility="hidden"><line class="hx" y1="' + m.t + '" y2="' + (m.t + ih) + '" stroke="var(--ink-2)" stroke-width="1" stroke-opacity=".5"/>' +
       opts.series.map(function(se, i){ return '<circle class="h' + i + '" r="4" fill="' + se.color + '" stroke="var(--surface)" stroke-width="2"/>'; }).join("") + '</g>';
     s += '<rect class="hit" x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '" fill="transparent"/>';
+    s += '<g class="marks">';
     (opts.marks || []).forEach(function(mk){ s += mk(X, Y, narrow); });
-    s += '</svg><div class="tip" hidden></div>';
+    s += '</g></svg><div class="tip" hidden></div>';
     box.innerHTML = s;
+    if(MOTION && !box.getAttribute("data-drawn")){
+      box.setAttribute("data-drawn", "1"); box.classList.add("pre");
+      box.querySelectorAll(".ln").forEach(function(pth){ var L = pth.getTotalLength(); pth.style.strokeDasharray = L.toFixed(1); pth.style.strokeDashoffset = L.toFixed(1); });
+      Array.prototype.forEach.call(box.querySelector(".marks").children, function(el, i){ el.style.animationDelay = (0.9 + i * 0.09).toFixed(2) + "s"; });
+      onView([box], function(){
+        box.classList.remove("pre"); box.classList.add("go");
+        box.querySelectorAll(".ln").forEach(function(pth){ pth.style.strokeDashoffset = "0"; });
+      }, "0px 0px -15% 0px");
+    }
     var svg = box.querySelector("svg"), g = box.querySelector(".hover"), tip = box.querySelector(".tip"), cur = n;
     function place(i){
       cur = Math.max(0, Math.min(n, i));
@@ -357,7 +521,7 @@
     function mrow(label, idx, ytd, main){ return '<tr' + (main ? ' class="main"' : '') + '><td>' + label + '</td>' + MONTHLY.map(function(mm){ return '<td class="' + cls(mm[idx]) + '">' + signed(mm[idx]) + '</td>'; }).join("") + '<td class="ytd ' + cls(ytd) + '">' + signed(ytd) + '</td></tr>'; }
     var dec = DECISIONS.map(function(d, i){ return '<li><a href="' + postUrlById(d.post) + '"><span class="dnum">' + (i + 1) + '</span><span class="d">' + fmtDay(d.d) + '</span><span>' + esc(d.label) + '</span></a></li>'; }).join("");
     $("root").innerHTML =
-      '<div class="page-head"><h1 class="page-title">Portfolio</h1><p class="asof">As of the ' + fmtLong(ASOF) + ' close</p></div>' +
+      '<div class="page-head"><h1 class="page-title">' + sq("Portfolio") + '</h1><p class="asof">As of the ' + fmtLong(ASOF) + ' close</p></div>' +
       '<div class="kpi-strip">' +
         '<div class="tile"><span class="label">Since start</span><span class="v ' + cls(SUMMARY.sinceStart) + '">' + signed(SUMMARY.sinceStart) + '</span><span class="cap">Account value vs. money put in</span></div>' +
         '<div class="tile"><span class="label">2026 so far</span><span class="v ' + cls(SUMMARY.ytd) + '">' + signed(SUMMARY.ytd) + '</span><span class="cap">Time-weighted &middot; S&amp;P 500 ' + signed(SUMMARY.spxYtd) + '</span></div>' +
@@ -373,7 +537,7 @@
       '<section class="card" aria-labelledby="allocTitle"><div class="card-head"><h2 class="card-title" id="allocTitle">Where the money sits</h2><p class="card-sub">Share of the account by layer &middot; <a class="more" href="' + ROOT + 'map.html">See the bottleneck map</a></p></div><div class="alloc">' + alloc + '</div></section>' +
       '<section class="card" aria-labelledby="holdTitle"><div class="card-head"><h2 class="card-title" id="holdTitle">Holdings</h2><p class="card-sub">Select a row to open its thesis</p></div><div class="hold-wrap" id="holdWrap"></div></section>' +
       '<p class="note">' + (PARTIAL_NOTE ? esc(PARTIAL_NOTE) + " " : "") + 'Return vs. cost uses the brokerage cost basis. Time-weighted returns remove the effect of when cash was added.</p>';
-    renderHoldings(); renderChart();
+    renderHoldings(); renderChart(); countUps(".kpi-strip .tile .v");
   }
   function renderHoldings(){
     var rows = HOLDINGS.slice().sort(function(a,b){ return state.sort === "r" ? b.r - a.r : b.w - a.w; });
@@ -412,31 +576,47 @@
 
   /* ---------- map ---------- */
   var LEVEL = ["", "Loose", "Easing", "Balanced", "Tight", "Tightest"];
-  function pinchSvg(level, w, h, style){
-    var f = [0, .86, .66, .46, .27, .1][level], c = h / 2, gap = (h - 8) / 4, out = "";
+  var PINCH = [0, .86, .66, .46, .27, .1];
+  function pinchD(f, w, h){
+    var c = h / 2, gap = (h - 8) / 4, out = [];
     for(var i = 0; i < 5; i++){
       var off = (i - 2) * gap, yL = c + off, yP = c + off * f, yR = c + off * (0.45 + f * 0.4);
-      out += '<path class="' + (i === 2 ? "c" : "") + '" d="M2 ' + yL.toFixed(1) + 'C' + (w * .32).toFixed(1) + ' ' + yL.toFixed(1) + ' ' + (w * .32).toFixed(1) + ' ' + yP.toFixed(1) + ' ' + (w * .55).toFixed(1) + ' ' + yP.toFixed(1) + 'C' + (w * .74).toFixed(1) + ' ' + yP.toFixed(1) + ' ' + (w * .74).toFixed(1) + ' ' + yR.toFixed(1) + ' ' + (w - 2) + ' ' + yR.toFixed(1) + '"/>';
+      out.push('M2 ' + yL.toFixed(1) + 'C' + (w * .32).toFixed(1) + ' ' + yL.toFixed(1) + ' ' + (w * .32).toFixed(1) + ' ' + yP.toFixed(1) + ' ' + (w * .55).toFixed(1) + ' ' + yP.toFixed(1) + 'C' + (w * .74).toFixed(1) + ' ' + yP.toFixed(1) + ' ' + (w * .74).toFixed(1) + ' ' + yR.toFixed(1) + ' ' + (w - 2) + ' ' + yR.toFixed(1));
     }
-    return '<svg class="pinch" viewBox="0 0 ' + w + ' ' + h + '"' + (style ? ' style="' + style + '"' : '') + ' aria-hidden="true">' + out + '</svg>';
+    return out;
+  }
+  function pinchSvg(level, w, h, style, squeeze){
+    var anim = squeeze && MOTION, ds = pinchD(anim ? 1 : PINCH[level], w, h);
+    return '<svg class="pinch" viewBox="0 0 ' + w + ' ' + h + '"' + (style ? ' style="' + style + '"' : '') + (anim ? ' data-f="' + PINCH[level] + '" data-w="' + w + '" data-h="' + h + '"' : '') + ' aria-hidden="true">' +
+      ds.map(function(d, i){ return '<path class="' + (i === 2 ? "c" : "") + '" d="' + d + '"/>'; }).join("") + '</svg>';
+  }
+  /* Each layer starts loose and pinches to its real tightness as it scrolls into view. */
+  function squeezeMap(){
+    onView(document.querySelectorAll(".pinch[data-f]"), function(svg){
+      var f1 = +svg.getAttribute("data-f"), w = +svg.getAttribute("data-w"), h = +svg.getAttribute("data-h"), paths = svg.querySelectorAll("path");
+      tween(1300, function(k){ var ds = pinchD(1 + (f1 - 1) * k, w, h); for(var i = 0; i < paths.length; i++) paths[i].setAttribute("d", ds[i]); }, null, easeBack);
+    }, "0px 0px -18% 0px");
   }
   function node(t){
     var h = HOLD[t], th = THESES[t];
     if(!h) return '<a class="node watch" href="' + tickerHref(t) + '"><span class="tkr">' + t + '</span><span class="nw">Watching</span></a>';
     return '<a class="node" href="' + tickerHref(t) + '" aria-label="' + esc(th ? th.name : t) + ', ' + h.w.toFixed(1) + ' percent of account, ' + signed(h.r, 0) + ' versus cost"><span class="tkr">' + t + '</span><span class="nw">' + h.w.toFixed(1) + '%</span><span class="nr ' + cls(h.r) + '">' + signed(h.r, 0) + '</span></a>';
   }
+  function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+  function showLayer(){ var el = location.hash && document.getElementById(location.hash.slice(1)); document.querySelectorAll(".layer.hl").forEach(function(x){ x.classList.remove("hl"); }); if(el){ el.classList.add("hl"); el.scrollIntoView({block:"center"}); } }
   function renderMap(){
     var tight = MAP_LAYERS.filter(function(l){ return l.level === 5; }).map(function(l){ return l.name; }).join(" and ");
     $("root").innerHTML =
-      '<div class="page-head"><h1 class="page-title">The bottleneck map</h1><p class="asof">Updated ' + fmtLong(ASOF) + '</p></div>' +
+      '<div class="page-head"><h1 class="page-title">' + sq("The bottleneck map") + '</h1><p class="asof">Updated ' + fmtLong(ASOF) + '</p></div>' +
       '<p class="lede">Every AI data center depends on the same layers, from raw materials to the buildings themselves. Profits pile up wherever supply is tightest, so I try to own the tight layers and the ones likely to be next. Right now I think the tightest are ' + esc(tight.toLowerCase()) + '.</p>' +
       '<div class="map-key"><span>' + pinchSvg(1, 44, 24, "width:44px;height:24px") + 'Loose</span><span>' + pinchSvg(5, 44, 24, "width:44px;height:24px") + 'Tightest</span><span>Percent of account &middot; return vs. cost</span></div>' +
       '<div class="map">' + MAP_LAYERS.map(function(l){
         var posts = l.posts.map(function(id){ var p = BY_ID[id]; return p ? '<li><a href="' + postUrl(p) + '">' + esc(p.title) + '</a></li>' : ""; }).join("");
-        return '<section class="layer" aria-label="' + esc(l.name) + '">' + pinchSvg(l.level, 120, 62) +
+        return '<section class="layer" id="' + slug(l.name) + '" aria-label="' + esc(l.name) + '">' + pinchSvg(l.level, 120, 62, "", true) +
           '<div><h2 class="lname">' + esc(l.name) + '</h2><p class="ldesc">' + esc(l.desc) + '</p><p class="lnote"><span class="level">' + LEVEL[l.level] + '</span>' + esc(l.note) + '</p></div>' +
           '<div class="nodes">' + l.tickers.map(node).join("") + (l.watch || []).map(node).join("") + '</div>' + (posts ? '<ul class="lposts">' + posts + '</ul>' : '') + '</section>';
       }).join("") + '</div><p class="note">How tight each layer is comes from my own reading of company reports and news, not from a dataset.</p>';
+    squeezeMap(); showLayer(); window.addEventListener("hashchange", showLayer);
   }
 
   /* ---------- theses ---------- */
@@ -456,7 +636,7 @@
     var review = open.filter(function(t){ return THESES[t].status === "Under review"; }).length;
     var cols = '<div class="th-cols" aria-hidden="true"><span>Ticker</span><span>Company and thesis</span><span>Status</span><span>Conviction</span><span class="r">Weight</span><span class="r">Vs. cost</span></div>';
     $("root").innerHTML =
-      '<div class="page-head"><h1 class="page-title">Theses</h1><p class="asof">' + open.length + ' open &middot; ' + review + ' under review</p></div>' +
+      '<div class="page-head"><h1 class="page-title">' + sq("Theses") + '</h1><p class="asof">' + open.length + ' open &middot; ' + review + ' under review</p></div>' +
       '<p class="lede">Every position, why I own it, and what would make me sell. When a thesis weakens or breaks, it stays here with the record of how it happened.</p>' +
       '<section class="th-group"><h2 class="label">Open positions</h2>' + cols + '<div class="th-list">' + open.map(thRow).join("") + '</div></section>' +
       '<section class="th-group"><h2 class="label">Closed in 2026</h2><div class="th-list">' + closed.map(thRow).join("") + '</div></section>' +
@@ -509,19 +689,30 @@
     var evs = (EVENTS.upcoming || []).filter(function(e){ return (e.tickers || []).indexOf(t) > -1 && !countdown(e, Date.now()).past; });
     $("root").innerHTML =
       '<a class="back" href="' + ROOT + 'theses.html"><span aria-hidden="true">&larr;</span> Theses</a>' +
-      '<div class="tp-head"><span class="tp-tkr">' + t + '</span><h1 class="page-title">' + esc(th.name) + '</h1><div class="tp-badges">' + statusHtml(th.status) + (th.conv ? '<span class="conv-wrap">Conviction ' + convHtml(th.conv) + '</span>' : '') +
+      '<div class="tp-head"><span class="tp-tkr">' + t + '</span><h1 class="page-title">' + sq(esc(th.name)) + '</h1><div class="tp-badges">' + statusHtml(th.status) + (th.conv ? '<span class="conv-wrap">Conviction ' + convHtml(th.conv) + '</span>' : '') +
         (h ? '<span class="asof">' + esc(h.layer) + '</span>' : '') + (th.since ? '<span class="asof">Held since ' + esc(th.since) + '</span>' : '') + '</div></div>' +
       '<div class="kpi-strip">' + tiles + '</div>' +
       '<div class="tp-grid"><section class="card tp-block"><h2 class="label">The thesis</h2><p>' + esc(th.thesis) + '</p></section><section class="card tp-block"><h2 class="label">' + (th.status === "Closed" ? "Why I sold" : "What would change my mind") + '</h2><p>' + esc(th.trigger) + '</p></section></div>' +
       (evs.length ? '<section class="card"><div class="card-head"><h2 class="card-title">Coming up</h2><a class="more" href="' + ROOT + 'calendar.html">Full calendar <span aria-hidden="true">&rarr;</span></a></div><ul class="tline">' + evs.map(function(e){ return '<li><span class="d">' + fmtShort(e.when) + '</span><span><a href="' + ROOT + 'calendar.html#' + e.id + '">' + esc(e.title) + '</a><span class="dk">' + (e.call ? 'My call: ' + esc(e.call) : esc(e.watch)) + '</span></span><span class="since">' + countdown(e, Date.now()).txt + '</span></li>'; }).join("") + '</ul></section>' : '') +
       (a ? '<section class="card"><div class="card-head"><div><h2 class="card-title">' + t + ' in 2026</h2><p class="card-sub">Price change' + (baseDate > SERIES.dates[0] ? " since listing on " + fmtMid(baseDate) : " from December 31, 2025") + '. Up arrows are buys and adds, down arrows are trims and sales.</p></div></div><div class="chart" id="tpChart" tabindex="0" role="img" aria-label="Price change for ' + t + ' in 2026 with trade markers"></div></section>' : '') +
       '<section class="card"><div class="card-head"><h2 class="card-title">Timeline</h2><p class="card-sub">Every post and trade, newest first</p></div><ul class="tline">' + tl + '</ul></section>';
-    renderStockChart(t);
+    renderStockChart(t); countUps(".kpi-strip .tile .v");
   }
 
   /* ---------- calendar ---------- */
   var GRADE = {right:"Right", partly:"Partly", wrong:"Wrong"};
-  var calFilter = "all";
+  var calFilter = "all", scoreSeen = false;
+  function clock(ms){ var sec = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return h + ":" + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x + " left"; }
+  /* On an event's final day the big countdown ticks every second. */
+  function tickHero(){
+    document.querySelectorAll(".cd-big[data-ev]").forEach(function(el){
+      (EVENTS.upcoming || []).forEach(function(x){
+        if(x.id !== el.getAttribute("data-ev")) return;
+        var c = countdown(x, Date.now());
+        el.textContent = c.live ? clock(eventT(x) - Date.now()) : c.txt;
+      });
+    });
+  }
   function callLine(e){ return e.call ? '<p class="ev-call"><span class="label">My call</span> ' + esc(e.call) + '</p>' : ''; }
   function renderCalendar(){
     var now = Date.now(), list = upcoming(now), next = list[0];
@@ -539,12 +730,13 @@
       '<p class="ev-watch"><span class="label">What I&rsquo;m watching</span> ' + esc(next.watch) + '</p>' + (chips(next) ? '<div class="chips">' + chips(next) + '</div>' : '') +
       '<p class="ev-hero-cd"><span class="cd-big" data-ev="' + next.id + '">' + countdown(next, now).txt + '</span></p></section>' : '';
     $("root").innerHTML =
-      '<div class="page-head"><h1 class="page-title">Calendar</h1><p class="asof">Times are Eastern &middot; updated ' + fmtMid(EVENTS.updated) + '</p></div>' +
+      '<div class="page-head"><h1 class="page-title">' + sq("Calendar") + '</h1><p class="asof">Times are Eastern &middot; updated ' + fmtMid(EVENTS.updated) + '</p></div>' +
       '<p class="lede">Upcoming events that could move my holdings, my call on each one, and how past calls turned out.</p>' + hero +
       (list.length > 1 ? '<section class="th-group"><h2 class="label">After that</h2><ul class="evs">' + list.slice(1).map(row).join("") + '</ul></section>' : '') +
       (passedUnwritten.length ? '<section class="th-group"><h2 class="label">Just happened</h2><ul class="evs">' + passedUnwritten.map(function(e){ return '<li class="ev"><div class="ev-date"><span class="ev-day">' + fmtDay(e.when) + '</span><span class="ev-dow">' + eventDow(e) + '</span></div><div class="ev-body"><h3 class="ev-title">' + esc(e.title) + '</h3>' + callLine(e) + '<p class="ev-why">Graded in my next update.</p></div><div class="ev-cd"><span class="cd">Done</span></div></li>'; }).join("") + '</ul></section>' : '') +
       '<section class="th-group" id="pastCalls" aria-labelledby="pastTitle"><h2 class="label" id="pastTitle">Past calls</h2><div id="score"></div><div id="pastList"></div></section>';
     renderPast();
+    onView(document.querySelectorAll(".evs .ev:not(.past)"), function(el){ el.classList.add("in"); });
     if(location.hash){ var el = document.getElementById(location.hash.slice(1)); if(el){ el.classList.add("hl"); el.scrollIntoView(); } }
   }
   function renderPast(){
@@ -558,18 +750,21 @@
         '<div class="score-bar" aria-hidden="true">' + ["right", "partly", "wrong"].map(function(g){ return '<i class="g-' + g + '" style="width:' + (n[g] / tot * 100).toFixed(1) + '%"></i>'; }).join("") + '</div>' +
         '<div class="seg" role="group" aria-label="Filter past calls" id="gradeSeg">' + [["all", "All"], ["right", "Right"], ["partly", "Partly"], ["wrong", "Wrong"]].map(function(f){ return '<button type="button" data-g="' + f[0] + '" aria-pressed="' + (calFilter === f[0]) + '">' + f[1] + '</button>'; }).join("") + '</div></div>' +
       '<p class="note">' + (live.length ? 'Live calls since ' + fmtLong(EVENTS.liveSince) + ': ' + ["right", "partly", "wrong"].map(function(g){ return live.filter(function(e){ return e.grade === g; }).length + ' ' + g; }).join(", ") + '. ' : '') +
-        'Calls on events before ' + fmtLong(EVENTS.liveSince) + ' were added later, using only what was known before each event.</p>';
+        'Calls on events before ' + fmtLong(EVENTS.liveSince) + ' were written later, with the results already known, so only live calls are a real record.</p>';
     var shownPast = past.filter(function(e){ return calFilter === "all" || e.grade === calFilter; }), cur = "", html = "";
     shownPast.forEach(function(e){
       var d = parts(e.when), key = d.y + "-" + d.m, p = BY_ID[e.post];
-      if(key !== cur){ html += (cur ? '</ul>' : '') + '<h3 class="month-h ev-mh">' + MONTHS[d.m] + ' ' + d.y + '</h3><ul class="evs">'; cur = key; }
-      html += '<li class="ev past"><div class="ev-date"><span class="ev-day">' + fmtDay(e.when) + '</span><span class="ev-dow">' + eventDow(e) + '</span></div>' +
+      if(key !== cur){ html += (cur ? '</ul>' : '') + '<h3 class="month-h ev-mh" data-g="m' + key + '">' + MONTHS[d.m] + ' ' + d.y + '</h3><ul class="evs">'; cur = key; }
+      html += '<li class="ev past" data-g="' + esc(e.when + e.title) + '"><div class="ev-date"><span class="ev-day">' + fmtDay(e.when) + '</span><span class="ev-dow">' + eventDow(e) + '</span></div>' +
         '<div class="ev-body"><h3 class="ev-title">' + esc(e.title) + '</h3>' + callLine(e) + '<p class="ev-why">' + esc(e.happened) + '</p>' +
         (p ? '<a class="ev-take" href="' + postUrl(p) + '"><span class="label">My post</span> ' + esc(p.title) + ' <span aria-hidden="true">&rarr;</span></a>' : '') + '</div>' +
         '<div class="ev-cd">' + (e.grade ? '<span class="grade g-' + e.grade + '">' + GRADE[e.grade] + '</span>' : '') + '</div></li>';
     });
     $("pastList").innerHTML = (html ? html + '</ul>' : '<p class="empty">No calls match.</p>');
-    document.querySelectorAll("#gradeSeg button").forEach(function(b){ b.addEventListener("click", function(){ calFilter = b.getAttribute("data-g"); renderPast(); }); });
+    onView(document.querySelectorAll(".ev.past"), function(el){ el.classList.add("in"); });
+    if(!scoreSeen){ scoreSeen = true; onView(document.querySelectorAll(".score-bar"), function(el){ el.classList.add("in"); }, "0px"); countUps(".score-n b, .score-pct"); }
+    else document.querySelectorAll(".score-bar").forEach(function(el){ el.classList.add("in"); });
+    document.querySelectorAll("#gradeSeg button").forEach(function(b){ b.addEventListener("click", function(){ calFilter = b.getAttribute("data-g"); glide($("pastList"), ".ev.past,.ev-mh", renderPast); var again = document.querySelector('#gradeSeg [data-g="' + calFilter + '"]'); if(again) again.focus({preventScroll:true}); }); });
   }
   function tickCalendar(){
     var now = Date.now();
@@ -577,9 +772,7 @@
       var e = null; (EVENTS.upcoming || []).forEach(function(x){ if(x.id === el.getAttribute("data-ev")) e = x; });
       if(e){ var c = countdown(e, now); el.textContent = c.txt; el.classList.toggle("soon", !!c.soon); }
     });
-    document.querySelectorAll(".cd-big[data-ev]").forEach(function(el){
-      (EVENTS.upcoming || []).forEach(function(x){ if(x.id === el.getAttribute("data-ev")) el.textContent = countdown(x, now).txt; });
-    });
+    tickHero();
   }
 
   /* ---------- boot ---------- */
@@ -594,6 +787,7 @@
       if(PAGE === "post") drawProgress();
     }, 120);
   }
+  lastW = document.body.clientWidth; /* the observer fires once on start; only real width changes should redraw */
   if(window.ResizeObserver) new ResizeObserver(onResize).observe(document.body); else window.addEventListener("resize", onResize);
 
   if(PAGE === "home") initHome();
@@ -602,5 +796,6 @@
   else if(PAGE === "map") renderMap();
   else if(PAGE === "theses") renderTheses();
   else if(PAGE === "thesis" && THESES[ARG]) renderThesis(ARG);
-  else if(PAGE === "calendar"){ renderCalendar(); setInterval(tickCalendar, 30000); }
+  else if(PAGE === "calendar"){ renderCalendar(); tickHero(); setInterval(tickCalendar, 30000); setInterval(tickHero, 1000); }
+  afterIntro(pinLines);
 })();
