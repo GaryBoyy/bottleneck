@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
 <link rel="stylesheet" href="assets/site.css?v=06d12cba">
-<script>try{if(location.search==="?intro"||!location.hash&&!document.hidden&&!sessionStorage.getItem("bn-intro")&&document.referrer.indexOf(location.origin)!==0&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("bn-intro","1");document.documentElement.classList.add("intro")}}catch(e){}</script>
+<script>try{(function(){var n=(performance.getEntriesByType("navigation")[0]||{}).type,inside=document.referrer.indexOf(location.origin+"/")===0;if(location.search==="?intro"||!location.hash&&(n==="reload"||n!=="back_forward"&&!inside)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")})()}catch(e){}</script>
 <style>
 .intro-ov{display:none;position:fixed;inset:0;z-index:100;overflow:hidden}
 .intro-ov canvas{display:block;width:100%;height:100%}
@@ -144,8 +144,14 @@ html:not(.intro) .intro-ov button{visibility:hidden}
     window.removeEventListener("resize", size); document.removeEventListener("visibilitychange", away);
     if(ov.parentNode) ov.parentNode.removeChild(ov);
   }
-  function skip(){ if(opened < 0) opened = t; } /* any click, key or scroll opens the page from wherever the dot is */
-  function away(){ if(document.hidden) done(); }
+  var rolled = 0;
+  function skip(e){ /* a click, key or real scroll opens the page from wherever the dot is; leftover trackpad drift and shortcuts don't count */
+    if(opened >= 0) return;
+    if(e.type === "keydown" && (e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(Meta|Control|Alt|Shift)/.test(e.key))) return;
+    if(e.type === "wheel"){ if(t < .6) return; rolled += Math.abs(e.deltaY); if(rolled < 120) return; }
+    opened = t;
+  }
+  function away(){ if(document.hidden && t > 0) done(); } /* opened in a background tab, it waits for the reader */
   function frame(now){
     if(over) return;
     var dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now; t += dt;
@@ -156,7 +162,7 @@ html:not(.intro) .intro-ov button{visibility:hidden}
   }
   size(); window.addEventListener("resize", size); document.addEventListener("visibilitychange", away);
   ["pointerdown", "keydown", "wheel"].forEach(function(n){ window.addEventListener(n, skip, {passive:true}); });
-  setTimeout(done, 12000); /* never leave the page covered */
+  (function guard(){ setTimeout(function(){ if(document.hidden && !t) guard(); else done(); }, 12000); })(); /* never leave the page covered */
   requestAnimationFrame(frame);
 })();</script>
 <header class="site-head">
