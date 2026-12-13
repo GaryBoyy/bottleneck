@@ -25,48 +25,138 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
 <link rel="stylesheet" href="assets/site.css?v=06d12cba">
-<script>try{if(!location.hash&&!document.hidden&&!sessionStorage.getItem("bn-intro")&&document.referrer.indexOf(location.origin)!==0&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("bn-intro","1");document.documentElement.classList.add("intro")}}catch(e){}</script>
+<script>try{if(location.search==="?intro"||!location.hash&&!document.hidden&&!sessionStorage.getItem("bn-intro")&&document.referrer.indexOf(location.origin)!==0&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("bn-intro","1");document.documentElement.classList.add("intro")}}catch(e){}</script>
+<style>
+.intro-ov{display:none;position:fixed;inset:0;z-index:100;overflow:hidden}
+.intro-ov canvas{display:block;width:100%;height:100%}
+.intro-ov button{position:absolute;right:16px;bottom:16px;padding:10px 16px;border:1px solid var(--rule-2);border-radius:var(--radius);background:var(--bg);color:var(--ink-2);font:600 .875rem/1 var(--f-display);cursor:pointer}
+.intro-ov button:hover{color:var(--ink);border-color:var(--ink-2)}
+html:not(.intro) .intro-ov button{visibility:hidden}
+.intro .site-head .mark{visibility:visible}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Bottleneck","url":"https://bottleneck.blog/","description":"An investing journal about AI infrastructure stocks and the economy around them."}</script>
 </head>
 <body>
-<div class="intro-ov" id="intro" aria-hidden="true"><i></i><svg viewBox="0 0 100 64" preserveAspectRatio="none"><path/><path/><path class="c"/><path/><path/></svg></div>
+<div class="intro-ov" id="intro"><canvas aria-hidden="true"></canvas><button type="button">Skip</button></div>
 <script>(function(){
-  var root = document.documentElement, ov = document.getElementById("intro"), over = false;
-  if(!root.classList.contains("intro")){ ov.parentNode.removeChild(ov); return; }
-  var bg = ov.children[0], svg = ov.children[1], ps = svg.children, t0 = 0, skip = 0;
-  /* Top and bottom edge of each logo band at its left end, neck and right end. */
-  var B = [[0,11,22,27.5,12,19],[15.5,23.5,28.3,30,21.75,26.75],[28,36,30.8,33.2,29.5,34.5],[40.5,48.5,34,35.7,37.25,42.25],[53,64,36.5,42,45,52]];
-  function cl(t){ return t < 0 ? 0 : (t > 1 ? 1 : t); }
-  function io(t){ t = cl(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  var root = document.documentElement, ov = document.getElementById("intro"), cv = ov.querySelector("canvas"), cx = cv.getContext && cv.getContext("2d");
+  if(!root.classList.contains("intro") || !cx){ root.classList.remove("intro"); ov.parentNode.removeChild(ov); return; }
+  var css = getComputedStyle(root), BG = css.getPropertyValue("--bg").trim(), INK = css.getPropertyValue("--ink").trim(), ACC = css.getPropertyValue("--accent").trim();
+  /* World units: the neck is at 0,0. The dot's radius is larger than the neck, so it has to squeeze. */
+  var R = 11, LEFT = 230, RIGHT = 150, NECK = 6.2, LEN = 430, OPEN_AT = 4.72, OPEN_FOR = 1;
+  var W, H, D, t = 0, last = 0, acc = 0, opened = -1, told = false, over = false, push = 0, cam = -70, hero = {x:-43, y:0, a:R, b:R};
+  ov.style.display = "block";
+
+  function cl(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
   function mix(a, b, k){ return a + (b - a) * k; }
-  function band(b, k){
-    var c = (b[0] + b[1]) / 2, h = (b[1] - b[0]) * .16, v = b.map(function(y, i){ return mix(i % 2 ? c + h : c - h, y, k).toFixed(2); });
-    return "M0 " + v[0] + "H18C36.7 " + v[0] + " 33.3 " + v[2] + " 52 " + v[2] + "C66.3 " + v[2] + " 63.7 " + v[4] + " 78 " + v[4] + "H100V" + v[5] +
-      "H78C63.7 " + v[5] + " 66.3 " + v[3] + " 52 " + v[3] + "C33.3 " + v[3] + " 36.7 " + v[1] + " 18 " + v[1] + "H0Z";
+  function inOut(k){ k = cl(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function out(k){ return 1 - Math.pow(1 - cl(k), 3); }
+  function size(){
+    W = window.innerWidth; H = window.innerHeight; D = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(6e6 / (W * H)));
+    cv.width = Math.round(W * D); cv.height = Math.round(H * D);
   }
+  function wall(x){
+    var u = Math.abs(x) / LEN, full = x < 0 ? LEFT : RIGHT, h = full;
+    if(u < 1) h = full - (full - NECK) * Math.pow((Math.cos(Math.PI * u) + 1) / 2, 1.6);
+    return push && Math.abs(x - hero.x) < 70 ? h + push * Math.exp(-Math.pow((x - hero.x) / 17, 2)) : h; /* the walls give a little */
+  }
+  /* The dot's journey: carried in, jams, pushes and slips back twice, strains through, pops out. [time, x, easing] */
+  var KEYS = [[0,-43],[1.95,-32,inOut],[2.25,-25,out],[2.6,-14,out],[2.95,-23.5,inOut],[3.28,-8,out],[3.64,-17.5,inOut],[4.48,-1.5,function(k){ return .35 * k + .65 * k * k; }],[4.72,40,out],[5.4,66,out]];
+  function along(s){ for(var i = 1; i < KEYS.length; i++) if(s <= KEYS[i][0]) return mix(KEYS[i-1][1], KEYS[i][1], KEYS[i][2]((s - KEYS[i-1][0]) / (KEYS[i][0] - KEYS[i-1][0]))); return KEYS[KEYS.length-1][1]; }
+  function strain(s){ /* how hard it is pushing, 0 to 1 */
+    if(s > 2.25 && s < 2.65) return .6 * Math.sin(Math.PI * (s - 2.25) / .4);
+    if(s > 2.95 && s < 3.33) return .8 * Math.sin(Math.PI * (s - 2.95) / .38);
+    if(s > 3.64 && s < 4.48) return mix(.4, 1, (s - 3.64) / .84);
+    return 0;
+  }
+  function moveHero(){
+    var f = strain(t), x = along(t), v = (along(t + .016) - x) / .016, pop = t - 4.52;
+    push = f * 1.5;
+    hero.x = x + f * .35 * Math.sin(t * 103); hero.y = f * .5 * Math.sin(t * 87 + 1);
+    var b = Math.min(R, wall(hero.x) - .5), a = Math.min(R * 2.1, R * R / b);
+    if(v > 60 && x > -2){ var s = Math.min(.55, v / 520); a = Math.max(a, R * (1 + s)); b = Math.min(b, R / (1 + s)); }
+    if(pop > 0 && x > 18){ var w = .2 * Math.exp(-5 * pop) * Math.cos(24 * pop); a *= 1 + w; b *= 1 - w; }
+    hero.a += (a - hero.a) * .55; hero.b += (b - hero.b) * .55;
+  }
+  /* The crowd: packed into the funnel behind the dot, thinning out to the left, a few already through. */
+  var P = [], seed = 11; function rnd(){ seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+  (function(){
+    var x, y, row = 0;
+    for(x = -63; x > -255; x -= 15.5, row++) for(y = -wall(x) + 10 + (row % 2) * 8.5; y < wall(x) - 8; y += 17.5)
+      P.push({x:x + rnd() * 3, y:y + rnd() * 3, r:6.4 + rnd() * 3});
+    for(var i = 0; i < 46; i++){ x = -265 - rnd() * 560; P.push({x:x, y:(rnd() * 2 - 1) * (wall(x) - 14), r:6.4 + rnd() * 3}); }
+    for(i = 0; i < 15; i++){ x = 90 + rnd() * 620; P.push({x:x, y:(rnd() * 2 - 1) * (wall(x) - 14), r:6.4 + rnd() * 3, gone:1}); }
+  })();
+  /* Solid marbles: a dot moves up only when nothing is in front of it, and overlaps are settled by pushing the rear
+     one back, so the jam builds backward from the neck. Nobody gets past the blue dot. */
+  function step(){
+    var i, j, k, p, q, n = P.length, lim = hero.x - hero.a * .5;
+    for(i = 0; i < n; i++){ p = P[i]; p.x += p.gone ? 1.5 : (p.stuck ? .05 : 1.3); if(!p.gone) p.y -= p.y * .003; p.stuck = 0; }
+    for(k = 0; k < 8; k++){
+      for(i = 0; i < n; i++){
+        p = P[i]; if(p.gone) continue;
+        for(j = i + 1; j < n; j++){
+          q = P[j]; var dx = p.x - q.x, m = p.r + q.r; if(dx > m || dx < -m || q.gone) continue;
+          var dy = p.y - q.y, dd = dx * dx + dy * dy;
+          if(dd < m * m && dd > .001){ dd = Math.sqrt(dd); var f = (m - dd) / dd, w1 = dx < 0 ? .86 : .14; p.x += dx * f * w1; p.y += dy * f * w1; q.x -= dx * f * (1 - w1); q.y -= dy * f * (1 - w1); if(dx < -m * .25) p.stuck = 1; else if(dx > m * .25) q.stuck = 1; }
+        }
+        var ex = (p.x - hero.x) / (hero.a + p.r), ey = (p.y - hero.y) / (hero.b + p.r), ee = Math.sqrt(ex * ex + ey * ey);
+        if(ee < 1 && ee > .01){ p.stuck = 1; p.x = hero.x + (p.x - hero.x) / ee; p.y = hero.y + (p.y - hero.y) / ee; }
+        if(p.x > lim){ p.x = lim; p.stuck = 1; }
+        for(var g = 0; g < 12 && p.x > -90 && wall(p.x) < p.r; g++){ p.x -= 1; p.stuck = 1; }
+        var w = wall(p.x) - p.r; if(p.y > w) p.y = w; else if(p.y < -w) p.y = -w;
+      }
+    }
+  }
+  for(var k = 0; k < 150; k++) step();
+
+  function band(s, x0, x1, dx, lo, hi){ /* one logo band, above (s = -1) or below (s = 1) the channel */
+    var x, h, q;
+    function y(edge){ h = wall(x); q = Math.min(1, (h - NECK) / (LEFT - NECK)); var th = mix(8, 30, q), gp = mix(3.4, 15, q); return s * (h + edge[0] * th + edge[1] * gp); }
+    cx.beginPath(); for(x = x0; x <= x1; x += dx) cx.lineTo(x, y(lo)); for(x = x1; x >= x0; x -= dx) cx.lineTo(x, y(hi)); cx.closePath(); cx.fill();
+  }
+  function draw(){
+    var near = inOut((t - .95) / 1.35), z0 = Math.max(.62, Math.min(1.6, W / 1280)), z1 = Math.max(56, Math.min(118, Math.min(W, H) * .13)) / R;
+    var z = z0 * Math.pow(z1 / z0, near) * (1 + .03 * Math.min(1, t)) * (1 + .1 * cl((t - 2.3) / 2.2)), wipe = out(t / .7);
+    var sx = W / 2 + (hero.x - cam) * z, sy = H / 2 + hero.y * z, x0 = cam - W / 2 / z - 4, x1 = cam + W / 2 / z + 4, dx = Math.max(.6, 5 / z), i, p;
+    cx.setTransform(D, 0, 0, D, 0, 0); cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1; cx.fillStyle = BG; cx.fillRect(0, 0, W, H);
+    cx.save(); cx.beginPath(); cx.rect(0, 0, W * wipe, H); cx.clip();
+    cx.translate(W / 2, H / 2); cx.scale(z, z); cx.translate(-cam, 0);
+    cx.fillStyle = INK;
+    for(i = -1; i < 2; i += 2){ band(i, x0, x1, dx, [0, 0], [1, 0]); band(i, x0, x1, dx, [1, 1], [2.15, 1]); }
+    cx.globalAlpha = mix(.8, .34, near); cx.beginPath();
+    for(i = 0; i < P.length; i++){ p = P[i]; if(p.x + p.r < x0 || p.x - p.r > x1) continue; var pr = p.r - .5; cx.moveTo(p.x + pr, p.y); cx.arc(p.x, p.y, pr, 0, 6.2832); }
+    cx.fill(); cx.globalAlpha = 1; cx.fillStyle = ACC;
+    cx.beginPath(); cx.ellipse(hero.x, hero.y, hero.a, hero.b, 0, 0, 6.2832); cx.fill(); cx.restore();
+    if(opened >= 0){ /* the dot grows and opens like a porthole onto the page */
+      var e = cl((t - opened) / OPEN_FOR), r0 = Math.max(6, hero.b * z), far = Math.sqrt(Math.pow(Math.max(sx, W - sx), 2) + Math.pow(Math.max(sy, H - sy), 2)) * 1.12;
+      var r = r0 * Math.pow(far / r0, inOut(e * .92 + .08 * e)), hole = r * out((e - .16) / .62);
+      cx.beginPath(); cx.arc(sx, sy, r, 0, 6.2832); cx.fillStyle = ACC; cx.fill();
+      if(hole > 0){ cx.globalCompositeOperation = "destination-out"; cx.beginPath(); cx.arc(sx, sy, hole, 0, 6.2832); cx.fill(); }
+      if(e > .55 && !told) reveal();
+      if(e >= 1) done();
+    }
+  }
+  function reveal(){ told = true; root.classList.remove("intro"); var ev = document.createEvent("Event"); ev.initEvent("introdone", true, false); document.dispatchEvent(ev); }
   function done(){
-    if(over) return; over = true;
-    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(n){ window.removeEventListener(n, hurry); });
-    root.classList.remove("intro"); if(ov.parentNode) ov.parentNode.removeChild(ov);
-    var ev = document.createEvent("Event"); ev.initEvent("introdone", true, false); document.dispatchEvent(ev);
+    if(over) return; over = true; if(!told) reveal();
+    ["pointerdown", "keydown", "wheel"].forEach(function(n){ window.removeEventListener(n, skip); });
+    window.removeEventListener("resize", size); document.removeEventListener("visibilitychange", away);
+    if(ov.parentNode) ov.parentNode.removeChild(ov);
   }
-  function hurry(){ if(!skip) skip = 1; else done(); } /* any input sends the lines straight to the header; a second one ends it */
+  function skip(){ if(opened < 0) opened = t; } /* any click, key or scroll opens the page from wherever the dot is */
+  function away(){ if(document.hidden) done(); }
   function frame(now){
     if(over) return;
-    if(!t0) t0 = now;
-    if(skip === 1){ skip = 2; if(now - t0 < 760) t0 = now - 760; }
-    var ms = now - t0, k = io((ms - 260) / 460), f = io((ms - 760) / 420), W = window.innerWidth, H = window.innerHeight;
-    var m = document.querySelector(".site-head .mark"), r = m ? m.getBoundingClientRect() : {left:W / 2, top:0, width:0, height:0};
-    var h0 = Math.min(H * .5, W * .5);
-    for(var i = 0; i < 5; i++) ps[i].setAttribute("d", band(B[i], k));
-    svg.style.left = mix(-W * .02, r.left, f) + "px"; svg.style.top = mix((H - h0) / 2, r.top, f) + "px";
-    svg.style.width = mix(W * 1.04, r.width, f) + "px"; svg.style.height = mix(h0, r.height, f) + "px";
-    var reach = 1 - Math.pow(1 - cl(ms / 420), 3); svg.style.clipPath = reach < 1 ? "inset(0 " + ((1 - reach) * 100).toFixed(1) + "% 0 0)" : "none";
-    bg.style.opacity = 1 - cl((ms - 820) / 320);
-    if(ms >= 1190) done(); else requestAnimationFrame(frame);
+    var dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now; t += dt;
+    if(opened < 0 && t >= OPEN_AT) opened = OPEN_AT;
+    for(acc += dt; acc >= 1 / 60; acc -= 1 / 60){ moveHero(); step(); }
+    cam += (mix(-70, along(t), inOut((t - .9) / 1.2)) - cam) * (1 - Math.exp(-dt * (t < 4.45 ? 9 : 14)));
+    draw(); if(!over) requestAnimationFrame(frame);
   }
-  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(n){ window.addEventListener(n, hurry, {passive:true}); });
-  setTimeout(done, 2600); /* never leave the page covered */
+  size(); window.addEventListener("resize", size); document.addEventListener("visibilitychange", away);
+  ["pointerdown", "keydown", "wheel"].forEach(function(n){ window.addEventListener(n, skip, {passive:true}); });
+  setTimeout(done, 12000); /* never leave the page covered */
   requestAnimationFrame(frame);
 })();</script>
 <header class="site-head">
