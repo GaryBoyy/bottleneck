@@ -8,7 +8,7 @@
   var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var MINUS = "−";
   var BUY = {Bought:1, Added:1};
-  var state = {cat:"all", q:"", ticker:null, sort:"w"};
+  var state = {cat:"all", q:"", sort:"w"};
 
   /* ---------- helpers ---------- */
   function $(id){ return document.getElementById(id); }
@@ -126,7 +126,8 @@
     var tk = (p.tickers || []).slice();
     (p.spec || []).forEach(function(s){ if(tk.indexOf(s) === -1) tk.unshift(s); });
     p.allTickers = tk;
-    p.hay = (p.title + " " + p.dek + " " + tk.join(" ") + " " + ((window.POST_TEXT || {})[p.id] || "")).toLowerCase();
+    var names = tk.map(function(t){ return window.THESES && THESES[t] ? THESES[t].name : ""; }).join(" ");
+    p.hay = (p.title + " " + p.dek + " " + tk.join(" ") + " " + names + " " + ((window.POST_TEXT || {})[p.id] || "")).toLowerCase().replace(/\u2019/g, "'");
   });
   function postUrl(p){ return ROOT + "posts/" + p.slug + ".html"; }
   function postUrlById(id){ var p = BY_ID[id]; return p ? postUrl(p) : ROOT + "index.html"; }
@@ -185,10 +186,10 @@
   function renderLatest(){
     var p = POSTS[0];
     $("latest").innerHTML =
-      '<p class="meta"><span class="cat new">Latest</span><span class="sep" aria-hidden="true"></span><span class="cat">' + CAT[p.cat] + '</span><span class="sep" aria-hidden="true"></span><time datetime="' + p.date + '">' + fmtMid(p.date) + '</time></p>' +
+      '<p class="meta"><span class="cat new">Latest</span><span class="sep" aria-hidden="true"></span><time datetime="' + p.date + '">' + fmtMid(p.date) + '</time></p>' +
       '<h1 class="latest-title"><a href="' + postUrl(p) + '">' + sq(esc(p.title)) + '</a></h1>' +
       '<p class="dek">' + esc(p.dek) + '</p>' +
-      '<div class="row">' + (p.allTickers.length ? '<div class="chips">' + p.allTickers.map(chipLink).join("") + '</div>' : '') + '<a class="more" href="' + postUrl(p) + '">Read the post <span aria-hidden="true">&rarr;</span></a></div>';
+      '<a class="more" href="' + postUrl(p) + '">Read the post <span aria-hidden="true">&rarr;</span></a>';
   }
   function sparkPath(vals, w, h){
     var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), pad = 3, n = vals.length - 1;
@@ -202,71 +203,97 @@
     $("snapshot").innerHTML =
       '<p class="label"><span>Account</span><span>' + fmtDay(ASOF) + ' close</span></p>' +
       '<dl class="kpis">' +
-        '<div class="kpi"><dt>Since start</dt><dd class="v ' + cls(SUMMARY.sinceStart) + '">' + signed(SUMMARY.sinceStart) + '</dd><dd class="cap">Account value vs. money put in</dd></div>' +
-        '<div class="kpi"><dt>2026 so far</dt><dd class="v ' + cls(SUMMARY.ytd) + '">' + signed(SUMMARY.ytd) + '</dd><dd class="cap">Time-weighted &middot; S&amp;P 500 ' + signed(SUMMARY.spxYtd) + '</dd>' +
+        '<div class="kpi"><dt>Since start</dt><dd class="v ' + cls(SUMMARY.sinceStart) + '">' + signed(SUMMARY.sinceStart) + '</dd><dd class="cap">vs. money put in</dd></div>' +
+        '<div class="kpi"><dt>2026 so far</dt><dd class="v ' + cls(SUMMARY.ytd) + '">' + signed(SUMMARY.ytd) + '</dd><dd class="cap">S&amp;P 500 ' + signed(SUMMARY.spxYtd) + '</dd>' +
           '<dd class="spark" aria-hidden="true"><svg viewBox="0 0 200 36" preserveAspectRatio="none" width="100%" height="36"><path d="' + sp.area + '" fill="var(--accent)" fill-opacity=".1"/><path d="' + sp.line + '" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></dd></div>' +
-        '<div class="kpi"><dt>Cash</dt><dd class="v">' + SUMMARY.cash.toFixed(1) + '%</dd><dd class="cap">' + SUMMARY.positions + ' positions</dd></div>' +
       '</dl>' +
       '<a class="more" href="' + ROOT + 'portfolio.html">Full portfolio <span aria-hidden="true">&rarr;</span></a>';
   }
+  /* Two short lists side by side: the next three events and three posts to begin with. */
   function renderStart(){
     $("startGrid").innerHTML = START_HERE.map(function(id){
-      var p = BY_ID[id]; if(!p) return "";
-      return '<a class="start-card" href="' + postUrl(p) + '"><span class="label">Research &middot; ' + fmtDay(p.date) + '</span><span class="ttl">' + esc(p.title) + '</span><span class="dk">' + esc(p.dek) + '</span></a>';
+      var p = BY_ID[id]; return p ? '<li><a href="' + postUrl(p) + '"><span class="ttl">' + esc(p.title) + '</span></a></li>' : "";
     }).join("");
   }
   function renderNext(){
     var box = $("nextGrid"); if(!box) return;
-    var list = upcoming(Date.now()).slice(0, 3);
-    box.innerHTML = list.map(function(e){
+    box.innerHTML = upcoming(Date.now()).slice(0, 3).map(function(e){
       var c = countdown(e, Date.now());
-      return '<a class="ev-card" href="' + ROOT + 'calendar.html#' + e.id + '"><span class="ev-when"><span class="label">' + eventDow(e) + ' ' + fmtDay(e.when) + '</span><span class="cd' + (c.soon ? " soon" : "") + '" data-ev="' + e.id + '">' + c.txt + '</span></span><span class="ttl">' + esc(e.title) + '</span><span class="dk">' + (e.call ? '<span class="label">My call</span> ' + esc(e.call) : esc(e.why)) + '</span></a>';
-    }).join("") || '<p class="empty">No upcoming events listed.</p>';
+      return '<li><a href="' + ROOT + 'calendar.html#' + e.id + '"><span class="ttl">' + esc(e.title) + '</span><span class="when' + (c.soon ? " soon" : "") + '">' + (c.soon ? c.txt : fmtDay(e.when)) + '</span></a></li>';
+    }).join("") || '<li class="empty">No upcoming events listed.</li>';
   }
 
-  function matches(p){
-    if(state.cat !== "all" && p.cat !== state.cat) return false;
-    if(state.ticker && p.allTickers.indexOf(state.ticker) === -1) return false;
-    if(state.q){ var terms = state.q.split(/\s+/); for(var i = 0; i < terms.length; i++){ if(terms[i] && p.hay.indexOf(terms[i]) === -1) return false; } }
-    return true;
+  /* ---------- search ----------
+     A ticker on its own (MU, $mu) finds the posts about that stock. Anything else finds whole words, or the
+     start of a word once there are enough letters, so "mu" never matches "much" and "war" never matches "software". */
+  var ALIAS = {GOOGL:["google", "alphabet"], META:["meta"], AMZN:["amazon"], MSFT:["microsoft"], ORCL:["oracle"]};
+  var COMPANY = {GOOGL:"Google", META:"Meta", AMZN:"Amazon", MSFT:"Microsoft", ORCL:"Oracle"};
+  var SMALL = {a:1, an:1, and:1, are:1, at:1, be:1, "for":1, "in":1, is:1, it:1, my:1, of:1, on:1, or:1, the:1, to:1};
+  var KNOWN = {};
+  POSTS.forEach(function(p){ p.allTickers.forEach(function(t){ KNOWN[t] = 1; }); });
+  Object.keys(window.THESES || {}).forEach(function(t){ KNOWN[t] = 1; });
+  function wordRe(w, whole){ return new RegExp("(^|[^a-z0-9])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (whole ? "(?:'?s|es)?(?![a-z0-9])" : "")); }
+  function parseQuery(q){
+    var words = q.replace(/\u2019/g, "'").split(/\s+/).map(function(w){ return w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9%]+$/g, ""); }).filter(function(w){ return w.length > 1; });
+    var tests = [], ticker = null;
+    words.forEach(function(w){
+      var T = w.toUpperCase(), lw = w.toLowerCase();
+      if(words.length > 1 && SMALL[lw] && w !== T) return;
+      if(KNOWN[T]){
+        ticker = T;
+        var also = (ALIAS[T] || []).map(function(n){ return wordRe(n, true); });
+        tests.push(function(p){ return p.allTickers.indexOf(T) > -1 || also.some(function(re){ return re.test(p.hay); }); });
+        return;
+      }
+      var re = wordRe(lw, w.length < 4);
+      if(w.length < 4 && !POSTS.some(function(p){ return re.test(p.hay); })) re = wordRe(lw, false);
+      tests.push(function(p){ return re.test(p.hay); });
+    });
+    return {on:tests.length > 0, ticker:tests.length === 1 ? ticker : null, test:function(p){ return tests.every(function(f){ return f(p); }); }};
   }
+  var query = parseQuery("");
+  function matches(p){ return (state.cat === "all" || p.cat === state.cat) && query.test(p); }
   var shown = [];
   function filterTimeline(){
+    query = parseQuery(state.q);
+    var next = POSTS.filter(matches);
+    if(next.length === shown.length && next.every(function(p, i){ return p === shown[i]; })){ renderStatus(); return; } /* same posts: leave the page still */
     glide($("tl"), ".tl-card,.tl-mh", function(){
       renderTimeline(); drawSpine(); /* measure the line before anything starts moving */
       var line = $("tl").querySelector(".tl-svg"); if(MOTION && line && line.animate) line.animate([{opacity:.25}, {opacity:1}], {duration:420, easing:"ease-out"});
     });
   }
+  /* One line under the search box: how many posts, and what they're about. */
+  function renderStatus(){
+    document.querySelectorAll("#seg button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === state.cat)); });
+    var box = $("activeFilter"), n = shown.length, t = query.ticker, posts = n + (n === 1 ? " post" : " posts");
+    $("empty").hidden = n > 0;
+    box.hidden = !query.on || !n;
+    if(box.hidden){ box.innerHTML = ""; return; }
+    var th = t && THESES[t], name = t && (th ? th.name : COMPANY[t] || t);
+    box.innerHTML = '<span>' + (t ? posts + ' about ' + esc(name) + (name.toUpperCase() === t ? "" : ' (' + esc(t) + ')') : posts + (n === 1 ? ' mentions ' : ' mention ') + '\u201c' + esc(state.q) + '\u201d') + '</span>' +
+      (th ? '<a class="more" href="' + thesisUrl(t) + '">Thesis page <span aria-hidden="true">&rarr;</span></a>' : '');
+  }
   function renderTimeline(){
     shown = POSTS.filter(matches);
-    var filtered = state.cat !== "all" || state.q || state.ticker;
+    var filtered = state.cat !== "all" || query.on;
     var html = '<svg class="tl-svg" aria-hidden="true"></svg>' +
       '<div class="tl-row"><div class="tl-now"><p><span class="label">Now</span> &nbsp;' + fmtMid(ASOF) + ' close &middot; 2026 so far <strong class="' + cls(SUMMARY.ytd) + '">' + signed(SUMMARY.ytd) + '</strong></p></div></div>';
     var cur = "";
     shown.forEach(function(p, k){
-      var d = parts(p.date), key = d.y + "-" + d.m;
-      if(key !== cur){ html += '<div class="tl-row"><h3 class="month-h tl-mh" data-g="m' + key + '">' + MONTHS[d.m] + " " + d.y + '</h3></div>'; cur = key; }
+      var d = parts(p.date), key = d.y + "-" + d.m, first = key !== cur;
+      if(first){ html += '<div class="tl-row"><h3 class="month-h tl-mh" data-g="m' + key + '">' + MONTHS[d.m] + " " + d.y + '</h3></div>'; cur = key; }
       var trades = (TRADES_BY_POST[p.id] || []).map(tradeBadge).join(""), since = "";
       (p.spec || []).forEach(function(t){ var c = sinceChange(t, p.date); if(c != null) since += '<span class="since ' + cls0(c) + '">' + esc(t) + " " + signed(c, 0) + ' since</span>'; });
-      var tks = p.allTickers.slice(0, 4).map(function(t){ return '<span class="chip">' + esc(t) + '</span>'; }).join("");
-      if(p.allTickers.length > 4) tks += '<span class="chip">+' + (p.allTickers.length - 4) + '</span>';
-      html += '<div class="tl-row"><a class="tl-card" href="' + postUrl(p) + '" data-k="' + k + '" data-g="' + p.id + '">' +
+      html += '<div class="tl-row"><a class="tl-card' + (first ? " first" : "") + '" href="' + postUrl(p) + '" data-k="' + k + '" data-g="' + p.id + '">' +
         '<div class="tl-meta"><time class="d" datetime="' + p.date + '">' + fmtShort(p.date) + '</time><span class="label">' + CAT[p.cat] + '</span>' + (trades ? '<span class="trades">' + trades + '</span>' : '') + '</div>' +
         '<h4 class="ttl">' + esc(p.title) + '</h4><p class="dk">' + esc(p.dek) + '</p>' +
-        ((tks || since) ? '<div class="tl-foot">' + tks + since + '</div>' : '') + '</a></div>';
+        (since ? '<div class="tl-foot">' + since + '</div>' : '') + '</a></div>';
     });
     html += '<div class="tl-row"><div class="tl-start"><p><span class="label">Start</span> &nbsp;January 1, 2026 &middot; the year begins at 0%</p>' +
       (!filtered && PRE_JOURNAL.length ? '<div class="trades" aria-label="Trades before the journal began">' + PRE_JOURNAL.map(tradeBadge).join("") + '</div>' : '') + '</div></div>';
     $("tl").innerHTML = html;
-    $("empty").hidden = shown.length > 0;
-    var af = $("activeFilter");
-    if(state.ticker){
-      af.hidden = false;
-      af.innerHTML = '<span>Posts about</span><button type="button" class="clear" id="clearTicker" aria-label="Clear ticker filter ' + esc(state.ticker) + '">' + esc(state.ticker) + ' <span aria-hidden="true">&times;</span></button>' +
-        (THESES[state.ticker] ? '<a class="more" href="' + thesisUrl(state.ticker) + '">Thesis page <span aria-hidden="true">&rarr;</span></a>' : '');
-      $("clearTicker").addEventListener("click", function(){ history.replaceState(null, "", location.pathname); state.ticker = null; filterTimeline(); });
-    } else { af.hidden = true; af.innerHTML = ""; }
-    document.querySelectorAll("#seg button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === state.cat)); });
+    renderStatus();
     if(!$("tl").classList.contains("gliding")) requestAnimationFrame(drawSpine);
     onView($("tl").querySelectorAll(".tl-card"), function(c){
       c.classList.add("in");
@@ -361,10 +388,10 @@
     if(h.indexOf("th-") === 0 && THESES[h.slice(3).toUpperCase()]){ location.replace(thesisUrl(h.slice(3).toUpperCase())); return; }
     renderLatest(); renderSnapshot(); renderNext(); renderStart();
     function applyHash(){
-      var hh = (location.hash || "").replace(/^#/, "");
-      state.ticker = hh.indexOf("t-") === 0 ? hh.slice(2).toUpperCase() : null;
-      renderTimeline();
-      if(state.ticker){ var a = $("timeline"); if(a) window.scrollTo(0, a.getBoundingClientRect().top + window.scrollY - 70); }
+      var hh = (location.hash || "").replace(/^#/, ""), t = hh.indexOf("t-") === 0 ? hh.slice(2).toUpperCase() : "";
+      if(t || !shown.length){ state.q = t; $("q").value = t; }
+      query = parseQuery(state.q); renderTimeline();
+      if(t) window.scrollTo(0, $("timeline").getBoundingClientRect().top + window.scrollY - 70);
     }
     applyHash();
     window.addEventListener("hashchange", applyHash);
@@ -375,8 +402,18 @@
     });
     $("tl").addEventListener("mouseleave", function(){ var on = document.querySelector(".tl-dot.on"); if(on) on.classList.remove("on"); });
     document.querySelectorAll("#seg button").forEach(function(b){ b.addEventListener("click", function(){ state.cat = b.getAttribute("data-cat"); filterTimeline(); }); });
-    $("q").addEventListener("input", function(e){ state.q = e.target.value.trim().toLowerCase(); filterTimeline(); });
-    $("clearAll").addEventListener("click", function(){ state.cat = "all"; state.q = ""; $("q").value = ""; state.ticker = null; history.replaceState(null, "", location.pathname); filterTimeline(); });
+    var typing = 0;
+    function search(){
+      state.q = $("q").value.trim();
+      if(location.hash.indexOf("#t-") === 0) history.replaceState(null, "", location.pathname);
+      clearTimeout(typing); typing = setTimeout(filterTimeline, 120);
+    }
+    $("q").addEventListener("input", search);
+    $("q").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); clearTimeout(typing); filterTimeline(); if(window.matchMedia("(pointer: coarse)").matches) $("q").blur(); }
+      if(e.key === "Escape" && $("q").value){ e.preventDefault(); $("q").value = ""; search(); }
+    });
+    $("clearAll").addEventListener("click", function(){ state.cat = "all"; $("q").value = ""; search(); });
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawSpine);
     if(MOTION) window.addEventListener("scroll", function(){ if(!spineTick){ spineTick = true; requestAnimationFrame(scrollSpine); } }, {passive:true});
     countUps("#snapshot .kpi .v");
