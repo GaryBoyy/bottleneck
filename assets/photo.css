@@ -1,0 +1,7 @@
+/* Photos inside posts. Loaded only by posts that have one (data/photos.json). */
+.prose .photo{margin:1.7em 0 1.8em}
+.photo img{display:block;width:100%;height:auto;border-radius:6px;background:var(--rule)}
+.photo.tall img{width:auto;max-width:100%;max-height:34rem}
+.photo figcaption{margin-top:10px;font-family:var(--f-display);font-size:.875rem;line-height:1.45;color:var(--muted)}
+.photo figcaption a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
+.photo figcaption a:hover{color:var(--ink)}
