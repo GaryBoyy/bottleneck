@@ -20,20 +20,26 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="Bottleneck" href="../feed.xml">
-<meta name="theme-color" content="#2448D8">
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=t==="dark"?"#0D1015":"#F4F5F7"})}}catch(e){}</script>
 <script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=f27967cb">
-<link rel="stylesheet" href="../assets/photo.css?v=2f16f0f1">
+<script>function bnFail(all){var h=document.documentElement,n=document.querySelector("#timeline noscript"),t=document.getElementById("tl");h.classList.add("nodata");h.classList.remove("anim");if(all)h.classList.remove("js");if(n&&t&&!t.innerHTML)t.innerHTML=n.textContent}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/photo.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why I own MU","description":"A famously cyclical company with a structural reason this cycle could run longer.","datePublished":"2026-04-24","url":"https://bottleneck.blog/posts/2026-04-24-mu","mainEntityOfPage":"https://bottleneck.blog/posts/2026-04-24-mu","image":"https://bottleneck.blog/og/2026-04-24-mu.png","author":{"@type":"Organization","name":"Bottleneck","url":"https://bottleneck.blog/"},"publisher":{"@type":"Organization","name":"Bottleneck","logo":{"@type":"ImageObject","url":"https://bottleneck.blog/logo-180.png"}}}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="../index.html" aria-label="Bottleneck home"><svg class="mark" viewBox="0 0 100 64" aria-hidden="true"><path class="b" d="M0 0H18C36.7 0 33.3 22 52 22C66.3 22 63.7 12 78 12H100V19H78C63.7 19 66.3 27.5 52 27.5C33.3 27.5 36.7 11 18 11H0Z"/><path class="b" d="M0 15.5H18C36.7 15.5 33.3 28.3 52 28.3C66.3 28.3 63.7 21.75 78 21.75H100V26.75H78C63.7 26.75 66.3 30 52 30C33.3 30 36.7 23.5 18 23.5H0Z"/><path class="c" d="M0 28H18C36.7 28 33.3 30.8 52 30.8C66.3 30.8 63.7 29.5 78 29.5H100V34.5H78C63.7 34.5 66.3 33.2 52 33.2C33.3 33.2 36.7 36 18 36H0Z"/><path class="b" d="M0 40.5H18C36.7 40.5 33.3 34 52 34C66.3 34 63.7 37.25 78 37.25H100V42.25H78C63.7 42.25 66.3 35.7 52 35.7C33.3 35.7 36.7 48.5 18 48.5H0Z"/><path class="b" d="M0 53H18C36.7 53 33.3 36.5 52 36.5C66.3 36.5 63.7 45 78 45H100V52H78C63.7 52 66.3 42 52 42C33.3 42 36.7 64 18 64H0Z"/></svg><span class="brand-name">bottleneck</span></a>
     <nav class="nav" aria-label="Sections"><a href="../index.html" aria-current="page">Journal</a><a href="../map.html">Map</a><a href="../theses.html">Theses</a><a href="../portfolio.html">Portfolio</a><a href="../calendar.html">Calendar</a></nav>
+    <button type="button" class="icon-btn find-btn" id="findBtn" aria-label="Search" aria-keyshortcuts="/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8 17.4 17.4"/></svg></button>
   </div>
   <div class="progress" id="progress" hidden aria-hidden="true"><svg></svg></div>
 </header>
@@ -44,26 +50,26 @@
 <p class="meta"><span class="cat">Stock</span><span class="sep" aria-hidden="true"></span><time datetime="2026-04-24">April 24, 2026</time></p>
 <h1 class="post-title"><span class="sq">Why I own MU</span></h1>
 <p class="post-dek">A famously cyclical company with a structural reason this cycle could run longer.</p>
-<div class="specs"><div class="spec"><div class="spec-head"><a class="spec-t" href="../thesis/MU.html">MU</a><span class="spec-n">Micron Technology</span><span class="spec-l">Memory &amp; storage</span></div><dl class="spec-rows"><div><dt>What it does</dt><dd>One of three DRAM makers; also makes flash</dd></div><div><dt>Move</dt><dd>Holding since fall 2025</dd></div><div><dt>Watching</dt><dd>HBM pricing and new supply</dd></div></dl></div></div>
+<div class="specs"><div class="spec"><div class="spec-head"><a class="spec-t" href="../thesis/MU.html">MU</a><span class="spec-n">Micron Technology</span><span class="spec-l">Memory &amp; storage</span></div><dl class="spec-rows"><div><dt>What it does</dt><dd>One of three DRAM makers; also makes flash</dd></div><div><dt>Move</dt><dd>Holding since fall 2025</dd></div><div><dt>Watching</dt><dd>HBM pricing and new supply</dd></div><div class="since-row"><dt>Since this post</dt><dd data-since="MU" data-d="2026-04-24"></dd></div></dl></div></div>
 <div class="prose">
-<p>Micron is one of the three DRAM makers left, and a top flash maker too. For most of its history that made it a violent cyclical: you rented the stock for a year and a half and gave it back before the crash. My position from last fall is a bet that this cycle is different for structural reasons.</p>
-<figure class="photo"><img src="../photos/2026-04-24-mu.jpg" width="1280" height="960" alt="A large white factory building with the Micron logo behind a row of trees" loading="lazy" decoding="async"><figcaption>Micron&#x27;s factory in Taichung, Taiwan, 2023. Photo: <a href="https://commons.wikimedia.org/wiki/File:Micron_Fab_in_Taichung,_Taiwan.jpeg" rel="noopener">Thingreenline4546</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a></figcaption></figure>
-<p>The first is high-bandwidth memory. Micron fought its way into the top AI platforms, and demand is so strong that supply is committed far ahead. HBM sells less like a commodity and more like a design win: qualified early, priced on value, and tied to the customer's roadmap.</p>
+<p>Micron is one of the three <span class="term" role="button" tabindex="0" data-d="The fast working memory in computers and servers. It loses its data when the power goes off.">DRAM</span> makers left, and a top flash maker too. For most of its history that made it a violent cyclical: you rented the stock for a year and a half and gave it back before the crash. My position from last fall is a bet that this cycle is different for structural reasons.</p>
+<figure class="photo"><img src="../photos/2026-04-24-mu.jpg" srcset="../photos/2026-04-24-mu-640.jpg 640w, ../photos/2026-04-24-mu.jpg 1280w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" width="1280" height="960" alt="A large white factory building with the Micron logo behind a row of trees" loading="lazy" decoding="async"><figcaption>Micron&#x27;s factory in Taichung, Taiwan, 2023. Photo: <a href="https://commons.wikimedia.org/wiki/File:Micron_Fab_in_Taichung,_Taiwan.jpeg" rel="noopener">Thingreenline4546</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener">CC BY-SA 4.0</a></figcaption></figure>
+<p>The first is <span class="term" role="button" tabindex="0" data-d="Memory chips stacked in layers and placed right beside an AI chip, so data moves between them much faster.">high-bandwidth memory</span>. Micron fought its way into the top AI platforms, and demand is so strong that supply is committed far ahead. HBM sells less like a commodity and more like a design win: qualified early, priced on value, and tied to the customer's roadmap.</p>
 <p>The second is the factory math from my memory post. HBM uses about three times the capacity per bit, so the shift to HBM drains supply from the regular market while makers spend on converting capacity instead of adding it. Tight supply in normal memory plus premium prices in HBM is what makes memory makers very profitable.</p>
 <p>What can break it is the cycle itself. If AI chip demand pauses, HBM orders get hit first, and this new discipline has never faced a real demand shock. Chinese producers are also adding capacity in older products.</p>
 <p>My lot from last fall has roughly doubled, even after I sold some in January. It stays core for now, but it's first in line for the trimming rules I owe this journal.</p>
 </div>
 </article>
-<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/MU.html">MU</a></div><nav class="pager" aria-label="More posts"><a class="prev" href="2026-04-18-check-in.html"><span class="label dir">&larr; Older</span><span class="pt">Portfolio check-in</span></a><a class="next" href="2026-05-01-sndk.html"><span class="label dir">Newer &rarr;</span><span class="pt">Why I own SNDK</span></a></nav></div>
+<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/MU.html" data-t="MU">MU</a></div><p class="next-on">Next about Micron: <a href="2026-07-22-chip-selloff.html">What&#x27;s behind the chip selloff</a></p><nav class="pager" aria-label="More posts"><a class="prev" href="2026-04-18-check-in.html"><span class="label dir">&larr; Older</span><span class="pt">Portfolio check-in</span></a><a class="next" href="2026-05-01-sndk.html"><span class="label dir">Newer &rarr;</span><span class="pt">Why I own SNDK</span></a></nav></div>
 </div></div>
 </main>
 <footer class="site-foot">
   <div class="wrap foot-row">
     <span><strong>Bottleneck</strong> &middot; Percentages only, never dollar amounts.</span>
-    <span>A personal journal, not investment advice.</span>
+    <span class="foot-end">A personal journal, not investment advice.<button type="button" class="icon-btn" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path class="half" d="M10 3a7 7 0 0 1 0 14z"/></svg></button></span>
   </div>
 </footer>
 <script>var PAGE="post",ROOT="../",ARG="p-2026-04-24-mu";</script>
-<script src="../assets/app.js?v=809a772a"></script>
+<script src="../assets/app.js" onerror="bnFail(1)"></script>
 </body>
 </html>

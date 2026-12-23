@@ -20,19 +20,25 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="Bottleneck" href="../feed.xml">
-<meta name="theme-color" content="#2448D8">
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=t==="dark"?"#0D1015":"#F4F5F7"})}}catch(e){}</script>
 <script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=f27967cb">
+<script>function bnFail(all){var h=document.documentElement,n=document.querySelector("#timeline noscript"),t=document.getElementById("tl");h.classList.add("nodata");h.classList.remove("anim");if(all)h.classList.remove("js");if(n&&t&&!t.innerHTML)t.innerHTML=n.textContent}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Portfolio check-in","description":"A month in: how the account is split, and the risk I'm choosing to take.","datePublished":"2026-04-18","url":"https://bottleneck.blog/posts/2026-04-18-check-in","mainEntityOfPage":"https://bottleneck.blog/posts/2026-04-18-check-in","image":"https://bottleneck.blog/og/2026-04-18-check-in.png","author":{"@type":"Organization","name":"Bottleneck","url":"https://bottleneck.blog/"},"publisher":{"@type":"Organization","name":"Bottleneck","logo":{"@type":"ImageObject","url":"https://bottleneck.blog/logo-180.png"}}}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="../index.html" aria-label="Bottleneck home"><svg class="mark" viewBox="0 0 100 64" aria-hidden="true"><path class="b" d="M0 0H18C36.7 0 33.3 22 52 22C66.3 22 63.7 12 78 12H100V19H78C63.7 19 66.3 27.5 52 27.5C33.3 27.5 36.7 11 18 11H0Z"/><path class="b" d="M0 15.5H18C36.7 15.5 33.3 28.3 52 28.3C66.3 28.3 63.7 21.75 78 21.75H100V26.75H78C63.7 26.75 66.3 30 52 30C33.3 30 36.7 23.5 18 23.5H0Z"/><path class="c" d="M0 28H18C36.7 28 33.3 30.8 52 30.8C66.3 30.8 63.7 29.5 78 29.5H100V34.5H78C63.7 34.5 66.3 33.2 52 33.2C33.3 33.2 36.7 36 18 36H0Z"/><path class="b" d="M0 40.5H18C36.7 40.5 33.3 34 52 34C66.3 34 63.7 37.25 78 37.25H100V42.25H78C63.7 42.25 66.3 35.7 52 35.7C33.3 35.7 36.7 48.5 18 48.5H0Z"/><path class="b" d="M0 53H18C36.7 53 33.3 36.5 52 36.5C66.3 36.5 63.7 45 78 45H100V52H78C63.7 52 66.3 42 52 42C33.3 42 36.7 64 18 64H0Z"/></svg><span class="brand-name">bottleneck</span></a>
     <nav class="nav" aria-label="Sections"><a href="../index.html" aria-current="page">Journal</a><a href="../map.html">Map</a><a href="../theses.html">Theses</a><a href="../portfolio.html">Portfolio</a><a href="../calendar.html">Calendar</a></nav>
+    <button type="button" class="icon-btn find-btn" id="findBtn" aria-label="Search" aria-keyshortcuts="/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8 17.4 17.4"/></svg></button>
   </div>
   <div class="progress" id="progress" hidden aria-hidden="true"><svg></svg></div>
 </header>
@@ -45,7 +51,7 @@
 <p class="post-dek">A month in: how the account is split, and the risk I&#x27;m choosing to take.</p>
 <div class="prose">
 <p>A month into this journal, here is the shape of the account.</p>
-<ul><li><strong>Optics and connectivity</strong> is the largest group at about a third of the account. AAOI is up about two-thirds since March and is now my biggest position.</li><li><strong>Compute and power</strong> is about a fifth: CoreWeave, IREN and a small nuclear position, NuScale, that I haven't written up yet.</li><li><strong>Memory</strong> is about 15%, in two positions from last fall. Sandisk is up more than fourfold from my cost, and Micron has nearly doubled.</li><li><strong>Outside AI</strong> is about 8%: antimony miner UAMY and drone maker Ondas.</li><li><strong>Cash</strong> is just under a quarter.</li></ul>
+<ul><li><strong>Optics and connectivity</strong> is the largest group at about a third of the account. <a class="ref" href="../thesis/AAOI.html" data-t="AAOI">AAOI</a> is up about two-thirds since March and is now my biggest position.</li><li><strong>Compute and power</strong> is about a fifth: <a class="ref" href="../thesis/CRWV.html" data-t="CRWV">CoreWeave</a>, <a class="ref" href="../thesis/IREN.html" data-t="IREN">IREN</a> and a small nuclear position, <a class="ref" href="../thesis/SMR.html" data-t="SMR">NuScale</a>, that I haven't written up yet.</li><li><strong>Memory</strong> is about 15%, in two positions from last fall. <a class="ref" href="../thesis/SNDK.html" data-t="SNDK">Sandisk</a> is up more than fourfold from my cost, and <a class="ref" href="../thesis/MU.html" data-t="MU">Micron</a> has nearly doubled.</li><li><strong>Outside AI</strong> is about 8%: antimony miner <a class="ref" href="../thesis/UAMY.html" data-t="UAMY">UAMY</a> and drone maker <a class="ref" href="../thesis/ONDS.html" data-t="ONDS">Ondas</a>.</li><li><strong>Cash</strong> is just under a quarter.</li></ul>
 <p>Winners resize a portfolio without asking. AAOI was already a big bet, and four weeks of gains made it a fifth of the account. For now I'm letting it run, but I've started writing rules for when trimming stops being optional.</p>
 <p>The risk check: almost everything here is one correlated bet. If AI spending pauses, nearly all of it falls together, and the small diversifiers won't save it. I accept that. The cash is the counterweight.</p>
 <p>One discipline test: can I say in two sentences why I own each position and what would make me sell it? Today the answer is yes for all but one. That one gets researched or sold by the end of the month.</p>
@@ -57,10 +63,10 @@
 <footer class="site-foot">
   <div class="wrap foot-row">
     <span><strong>Bottleneck</strong> &middot; Percentages only, never dollar amounts.</span>
-    <span>A personal journal, not investment advice.</span>
+    <span class="foot-end">A personal journal, not investment advice.<button type="button" class="icon-btn" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path class="half" d="M10 3a7 7 0 0 1 0 14z"/></svg></button></span>
   </div>
 </footer>
 <script>var PAGE="post",ROOT="../",ARG="p-2026-04-18-check-in";</script>
-<script src="../assets/app.js?v=809a772a"></script>
+<script src="../assets/app.js" onerror="bnFail(1)"></script>
 </body>
 </html>

@@ -1,0 +1,96 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bottleneck//Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Bottleneck
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+BEGIN:VEVENT
+UID:pce-nov@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART:20261223T133000Z
+DTEND:20261223T140000Z
+SUMMARY:November PCE inflation
+DESCRIPTION:The Fed's preferred inflation gauge\, which rose to 3.8% in O
+ ctober.\nMy call: Eases from 3.8% as oil falls.\nWatching: Whether cheap
+ er oil finally stops the climb.
+URL:https://bottleneck.blog/calendar#pce-nov
+END:VEVENT
+BEGIN:VEVENT
+UID:wulf-notes@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:TeraWulf's Kentucky notes close
+DESCRIPTION:Borrowing that helps pay for the Anthropic campus.\nMy call: 
+ Closes on schedule.\nWatching: Whether it closes on time\, and any sale 
+ of new shares.
+URL:https://bottleneck.blog/calendar#wulf-notes
+END:VEVENT
+BEGIN:VEVENT
+UID:congress@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:New Congress sworn in
+DESCRIPTION:Democrats take control of both the House and the Senate.\nWat
+ ching: Early moves on data center permits\, energy prices and chip expor
+ t rules.
+URL:https://bottleneck.blog/calendar#congress
+END:VEVENT
+BEGIN:VEVENT
+UID:jobs-dec@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART:20270108T133000Z
+DTEND:20270108T140000Z
+SUMMARY:December jobs report
+DESCRIPTION:November showed a small loss of jobs.\nMy call: A small gain\
+ , under 75\,000.\nWatching: Whether November was a one-off.
+URL:https://bottleneck.blog/calendar#jobs-dec
+END:VEVENT
+BEGIN:VEVENT
+UID:truce-deadline@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:US-China trade truce deadline
+DESCRIPTION:China's pause on its rare earth export controls and the wider
+  trade truce expire.\nMy call: Extended again\, at least for rare earths
+ .\nWatching: Whether both sides extend it. Chip export rules are part of
+  the bargaining.
+URL:https://bottleneck.blog/calendar#truce-deadline
+END:VEVENT
+BEGIN:VEVENT
+UID:cpi-dec@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART:20270113T133000Z
+DTEND:20270113T140000Z
+SUMMARY:December inflation report
+DESCRIPTION:The annual rate has been stuck at 3.7%.\nMy call: The annual 
+ rate stays at 3.6% or higher.\nWatching: Whether the latest rise in oil 
+ shows up.
+URL:https://bottleneck.blog/calendar#cpi-dec
+END:VEVENT
+BEGIN:VEVENT
+UID:antimony-pause-2@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:China's antimony export-ban pause ends again
+DESCRIPTION:Beijing pushed this deadline back from November 27.\nMy call:
+  Extended again.\nWatching: Whether it's extended a second time. I'll ha
+ ve decided on UAMY by then.
+URL:https://bottleneck.blog/calendar#antimony-pause-2
+END:VEVENT
+BEGIN:VEVENT
+UID:fed-jan@bottleneck.blog
+DTSTAMP:20261218T120000Z
+DTSTART:20270127T190000Z
+DTEND:20270127T193000Z
+SUMMARY:Fed rate decision
+DESCRIPTION:Officials penciled in at least two more hikes for 2027.\nMy c
+ all: Holds at 4% to 4.25%.\nWatching: Whether the next one comes now or 
+ in the spring.
+URL:https://bottleneck.blog/calendar#fed-jan
+END:VEVENT
+END:VCALENDAR
