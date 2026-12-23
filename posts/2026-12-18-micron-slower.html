@@ -20,20 +20,26 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="Bottleneck" href="../feed.xml">
-<meta name="theme-color" content="#2448D8">
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=t==="dark"?"#0D1015":"#F4F5F7"})}}catch(e){}</script>
 <script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=f27967cb">
-<link rel="stylesheet" href="../assets/photo.css?v=2f16f0f1">
+<script>function bnFail(all){var h=document.documentElement,n=document.querySelector("#timeline noscript"),t=document.getElementById("tl");h.classList.add("nodata");h.classList.remove("anim");if(all)h.classList.remove("js");if(n&&t&&!t.innerHTML)t.innerHTML=n.textContent}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/photo.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Micron's price increases are slowing","description":"I said that would be my cue to cut memory back toward 10% of the account. It's at 23%, and I haven't sold.","datePublished":"2026-12-18","url":"https://bottleneck.blog/posts/2026-12-18-micron-slower","mainEntityOfPage":"https://bottleneck.blog/posts/2026-12-18-micron-slower","image":"https://bottleneck.blog/og/2026-12-18-micron-slower.png","author":{"@type":"Organization","name":"Bottleneck","url":"https://bottleneck.blog/"},"publisher":{"@type":"Organization","name":"Bottleneck","logo":{"@type":"ImageObject","url":"https://bottleneck.blog/logo-180.png"}}}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="../index.html" aria-label="Bottleneck home"><svg class="mark" viewBox="0 0 100 64" aria-hidden="true"><path class="b" d="M0 0H18C36.7 0 33.3 22 52 22C66.3 22 63.7 12 78 12H100V19H78C63.7 19 66.3 27.5 52 27.5C33.3 27.5 36.7 11 18 11H0Z"/><path class="b" d="M0 15.5H18C36.7 15.5 33.3 28.3 52 28.3C66.3 28.3 63.7 21.75 78 21.75H100V26.75H78C63.7 26.75 66.3 30 52 30C33.3 30 36.7 23.5 18 23.5H0Z"/><path class="c" d="M0 28H18C36.7 28 33.3 30.8 52 30.8C66.3 30.8 63.7 29.5 78 29.5H100V34.5H78C63.7 34.5 66.3 33.2 52 33.2C33.3 33.2 36.7 36 18 36H0Z"/><path class="b" d="M0 40.5H18C36.7 40.5 33.3 34 52 34C66.3 34 63.7 37.25 78 37.25H100V42.25H78C63.7 42.25 66.3 35.7 52 35.7C33.3 35.7 36.7 48.5 18 48.5H0Z"/><path class="b" d="M0 53H18C36.7 53 33.3 36.5 52 36.5C66.3 36.5 63.7 45 78 45H100V52H78C63.7 52 66.3 42 52 42C33.3 42 36.7 64 18 64H0Z"/></svg><span class="brand-name">bottleneck</span></a>
     <nav class="nav" aria-label="Sections"><a href="../index.html" aria-current="page">Journal</a><a href="../map.html">Map</a><a href="../theses.html">Theses</a><a href="../portfolio.html">Portfolio</a><a href="../calendar.html">Calendar</a></nav>
+    <button type="button" class="icon-btn find-btn" id="findBtn" aria-label="Search" aria-keyshortcuts="/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8 17.4 17.4"/></svg></button>
   </div>
   <div class="progress" id="progress" hidden aria-hidden="true"><svg></svg></div>
 </header>
@@ -45,38 +51,38 @@
 <h1 class="post-title"><span class="sq">Micron&#x27;s price increases are slowing</span></h1>
 <p class="post-dek">I said that would be my cue to cut memory back toward 10% of the account. It&#x27;s at 23%, and I haven&#x27;t sold.</p>
 <div class="prose">
-<p>Micron is my largest position, and since November 28 I've said its December report would decide how much memory I own. It came out Thursday night. Micron had another record quarter, and its price increases are slowing.</p>
-<h3>What Micron said</h3>
-<p>Revenue was $63.6 billion, up 366% from a year ago and above Micron's own $61.5 billion forecast. It expects $68 billion this quarter, which also beat estimates. Its high-bandwidth memory is sold out for all of 2027, and it thinks DRAM will be tighter next year than this year.</p>
+<p><a class="ref" href="../thesis/MU.html" data-t="MU">Micron</a> is my largest position, and since November 28 I've said its December report would decide how much memory I own. It came out Thursday night. Micron had another record quarter, and its price increases are slowing.</p>
+<h2>What Micron said</h2>
+<p>Revenue was $63.6 billion, up 366% from a year ago and above Micron's own $61.5 billion forecast. It expects $68 billion this quarter, which also beat estimates. Its <span class="term" role="button" tabindex="0" data-d="Memory chips stacked in layers and placed right beside an AI chip, so data moves between them much faster.">high-bandwidth memory</span> is sold out for all of 2027, and it thinks <span class="term" role="button" tabindex="0" data-d="The fast working memory in computers and servers. It loses its data when the power goes off.">DRAM</span> will be tighter next year than this year.</p>
 <p>DRAM prices rose about 10% last quarter, after a gain in the high teens the quarter before. Flash prices rose a little over 20%, after about 30%. The finance chief said prices will go up again this quarter, "albeit at a more moderate rate," and that higher costs will use up most of the gain. Revenue is forecast to grow 7% from last quarter, down from 17%.</p>
-<figure class="photo"><img src="../photos/2026-12-18-micron-slower.jpg" width="1280" height="853" alt="Close-up of a patterned silicon wafer shimmering from red to green to purple" loading="lazy" decoding="async"><figcaption>The surface of a silicon wafer, up close. Photo: <a href="https://commons.wikimedia.org/wiki/File:5C2A5953R_-_49913961083_%E2%80%93_Silicon_Wafer_20200519.jpg" rel="noopener">Rob Bulmahn</a>, <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener">CC BY 2.0</a></figcaption></figure>
+<figure class="photo"><img src="../photos/2026-12-18-micron-slower.jpg" srcset="../photos/2026-12-18-micron-slower-640.jpg 640w, ../photos/2026-12-18-micron-slower.jpg 1280w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" width="1280" height="853" alt="Close-up of a patterned silicon wafer shimmering from red to green to purple" loading="lazy" decoding="async"><figcaption>The surface of a silicon wafer, up close. Photo: <a href="https://commons.wikimedia.org/wiki/File:5C2A5953R_-_49913961083_%E2%80%93_Silicon_Wafer_20200519.jpg" rel="noopener">Rob Bulmahn</a>, <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener">CC BY 2.0</a></figcaption></figure>
 <p>The stock was down about 7% before Friday's open. My call was a beat with slower price increases ahead, so I got this one right.</p>
-<h3>My memory rule</h3>
-<p>On November 28 I wrote that if Micron guided to slower price increases, I'd cut memory back toward 10% of the account. It did, and I hadn't sold anything as of Thursday's close. Getting to 10% would mean selling a bit more than half of my Micron, SK Hynix and Sandisk combined. It would also put cash back above my 10% floor.</p>
-<p>I can see a reason to wait. DRAM is still short, and the trigger on my Micron thesis, contract prices going flat for two months, hasn't been hit. But I set this rule because memory had grown to about twice the size I planned, and it's bigger now. I'll say in my next post whether I followed it.</p>
+<h2>My memory rule</h2>
+<p>On November 28 I wrote that if Micron guided to slower price increases, I'd cut memory back toward 10% of the account. It did, and I hadn't sold anything as of Thursday's close. Getting to 10% would mean selling a bit more than half of my Micron, <a class="ref" href="../thesis/SKHY.html" data-t="SKHY">SK Hynix</a> and <a class="ref" href="../thesis/SNDK.html" data-t="SNDK">Sandisk</a> combined. It would also put cash back above my 10% floor.</p>
+<p>I can see a reason to wait. DRAM is still short, and the trigger on my Micron thesis, <span class="term" role="button" tabindex="0" data-d="What big buyers pay for memory under regular supply deals. Spot prices are what everyone else pays on the day.">contract prices</span> going flat for two months, hasn't been hit. But I set this rule because memory had grown to about twice the size I planned, and it's bigger now. I'll say in my next post whether I followed it.</p>
 <p>Sandisk is closer to its own trigger, which is flash contract prices turning down. One benchmark fell 8% in November, its first drop in 23 months. I should have covered that when it came out on November 30. It tracks an older chip used in memory cards, and Micron's flash prices were still rising last quarter, so I don't think the trigger has fully fired. Sandisk stays under review.</p>
-<h3>Two debt deals</h3>
-<p>On Monday CoreWeave closed a $4.3 billion loan at a yield of about 7.4%. In October its bonds yielded close to 15%, and I wrote that a new deal at those yields would break my thesis. This loan is backed by customer contracts, so it's safer than the bonds and should be cheaper. It still passes the test I set.</p>
-<p>TeraWulf priced $5.25 billion of notes for its Kentucky campus on Wednesday, at 10.25% and slightly below face value. Anthropic, the tenant, will pay part of the interest, which leaves TeraWulf paying about 8.6%. I think that's expensive. TeraWulf expects to cover its own share of the cost with money it already has, so I'm not expecting a big share sale for this campus. The notes are due to close on December 28.</p>
+<h2>Two debt deals</h2>
+<p>On Monday <a class="ref" href="../thesis/CRWV.html" data-t="CRWV">CoreWeave</a> closed a $4.3 billion loan at a yield of about 7.4%. In October its bonds yielded close to 15%, and I wrote that a new deal at those yields would break my thesis. This loan is backed by customer contracts, so it's safer than the bonds and should be cheaper. It still passes the test I set.</p>
+<p><a class="ref" href="../thesis/WULF.html" data-t="WULF">TeraWulf</a> priced $5.25 billion of notes for its Kentucky campus on Wednesday, at 10.25% and slightly below face value. Anthropic, the tenant, will pay part of the interest, which leaves TeraWulf paying about 8.6%. I think that's expensive. TeraWulf expects to cover its own share of the cost with money it already has, so I'm not expecting a big share sale for this campus. The notes are due to close on December 28.</p>
 <p>In October I said I wouldn't add to either one until its next debt deal closed on reasonable terms. CoreWeave's has now, but with cash at 6% I'm not buying anything.</p>
-<h3>The global picture</h3>
-<p>Nvidia rose 12% on Thursday, after reports that Anthropic is in early talks to borrow about $17 billion to buy its chips and that Washington may allow more chip sales to China. Neither is final. The S&amp;P 500 rose 3.2%, its best day since November 23.</p>
-<p>Interest rates are still going up. The European Central Bank raised rates on Thursday, and on Friday the Bank of Japan raised its rate to 1.5%, the highest in 31 years. The 10-year Treasury yield is close to 5%. Oil hit a four-month low on Tuesday, then rose about 8% in two days after more tanker attacks in the Gulf.</p>
-<h3>Where things stand</h3>
-<p>The account rose about 8% on Wednesday and about 8% again on Thursday. It's about 4% below the total money I've put in, compared with 18% below on Monday. For 2026 it's up about 30% on a time-weighted basis, about the same as the semiconductor ETF and well ahead of the S&amp;P 500's 5%. Cash is about 6%. I made no trades.</p>
-<p>PCE inflation comes out on Wednesday, and I still have to decide on UAMY by December 31.</p>
+<h2>The global picture</h2>
+<p><a class="ref" href="../thesis/NVDA.html" data-t="NVDA">Nvidia</a> rose 12% on Thursday, after reports that Anthropic is in early talks to borrow about $17 billion to buy its chips and that Washington may allow more chip sales to China. Neither is final. The S&amp;P 500 rose 3.2%, its best day since November 23.</p>
+<p>Interest rates are still going up. The European Central Bank raised rates on Thursday, and on Friday the Bank of Japan raised its rate to 1.5%, the highest in 31 years. The <span class="term" role="button" tabindex="0" data-d="The interest rate on 10-year US government debt. When it rises, investors tend to pay less for stocks.">10-year Treasury yield</span> is close to 5%. Oil hit a four-month low on Tuesday, then rose about 8% in two days after more tanker attacks in the Gulf.</p>
+<h2>Where things stand</h2>
+<p>The account rose about 8% on Wednesday and about 8% again on Thursday. It's about 4% below the total money I've put in, compared with 18% below on Monday. For 2026 it's up about 30% on a <span class="term" role="button" tabindex="0" data-d="A return that leaves out the effect of adding or taking out money, so it can be compared with an index.">time-weighted</span> basis, about the same as the semiconductor ETF and well ahead of the S&amp;P 500's 5%. Cash is about 6%. I made no trades.</p>
+<p>PCE inflation comes out on Wednesday, and I still have to decide on <a class="ref" href="../thesis/UAMY.html" data-t="UAMY">UAMY</a> by December 31.</p>
 </div>
 </article>
-<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/MU.html">MU</a><a class="chip" href="../thesis/SNDK.html">SNDK</a><a class="chip" href="../thesis/SKHY.html">SKHY</a><a class="chip" href="../thesis/CRWV.html">CRWV</a><a class="chip" href="../thesis/WULF.html">WULF</a></div><nav class="pager" aria-label="More posts"><a class="prev" href="2026-12-15-oracle-bill.html"><span class="label dir">&larr; Older</span><span class="pt">Oracle beat, and burned $24 billion</span></a></nav></div>
+<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/MU.html" data-t="MU">MU</a><a class="chip" href="../thesis/SNDK.html" data-t="SNDK">SNDK</a><a class="chip" href="../thesis/SKHY.html" data-t="SKHY">SKHY</a><a class="chip" href="../thesis/CRWV.html" data-t="CRWV">CRWV</a><a class="chip" href="../thesis/WULF.html" data-t="WULF">WULF</a></div><nav class="pager" aria-label="More posts"><a class="prev" href="2026-12-15-oracle-bill.html"><span class="label dir">&larr; Older</span><span class="pt">Oracle beat, and burned $24 billion</span></a></nav></div>
 </div></div>
 </main>
 <footer class="site-foot">
   <div class="wrap foot-row">
     <span><strong>Bottleneck</strong> &middot; Percentages only, never dollar amounts.</span>
-    <span>A personal journal, not investment advice.</span>
+    <span class="foot-end">A personal journal, not investment advice.<button type="button" class="icon-btn" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path class="half" d="M10 3a7 7 0 0 1 0 14z"/></svg></button></span>
   </div>
 </footer>
 <script>var PAGE="post",ROOT="../",ARG="p-2026-12-18-micron-slower";</script>
-<script src="../assets/app.js?v=809a772a"></script>
+<script src="../assets/app.js" onerror="bnFail(1)"></script>
 </body>
 </html>

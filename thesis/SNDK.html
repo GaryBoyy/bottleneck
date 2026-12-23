@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SNDK: Sandisk · Bottleneck</title>
-<meta name="description" content="Flash storage for AI data centers in a disciplined market.">
+<meta name="description" content="Flash storage for AI data centers in a disciplined market. Why I own it, the price chart, and every post about Sandisk.">
 <link rel="canonical" href="https://bottleneck.blog/thesis/SNDK">
 <meta property="og:site_name" content="Bottleneck">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SNDK: Sandisk">
-<meta property="og:description" content="Flash storage for AI data centers in a disciplined market.">
+<meta property="og:description" content="Flash storage for AI data centers in a disciplined market. Why I own it, the price chart, and every post about Sandisk.">
 <meta property="og:url" content="https://bottleneck.blog/thesis/SNDK">
 <meta property="og:image" content="https://bottleneck.blog/og/default.png">
 <meta property="og:image:width" content="1200">
@@ -19,33 +19,39 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="Bottleneck" href="../feed.xml">
-<meta name="theme-color" content="#2448D8">
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=t==="dark"?"#0D1015":"#F4F5F7"})}}catch(e){}</script>
 <script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=f27967cb">
+<script>function bnFail(all){var h=document.documentElement,n=document.querySelector("#timeline noscript"),t=document.getElementById("tl");h.classList.add("nodata");h.classList.remove("anim");if(all)h.classList.remove("js");if(n&&t&&!t.innerHTML)t.innerHTML=n.textContent}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="../index.html" aria-label="Bottleneck home"><svg class="mark" viewBox="0 0 100 64" aria-hidden="true"><path class="b" d="M0 0H18C36.7 0 33.3 22 52 22C66.3 22 63.7 12 78 12H100V19H78C63.7 19 66.3 27.5 52 27.5C33.3 27.5 36.7 11 18 11H0Z"/><path class="b" d="M0 15.5H18C36.7 15.5 33.3 28.3 52 28.3C66.3 28.3 63.7 21.75 78 21.75H100V26.75H78C63.7 26.75 66.3 30 52 30C33.3 30 36.7 23.5 18 23.5H0Z"/><path class="c" d="M0 28H18C36.7 28 33.3 30.8 52 30.8C66.3 30.8 63.7 29.5 78 29.5H100V34.5H78C63.7 34.5 66.3 33.2 52 33.2C33.3 33.2 36.7 36 18 36H0Z"/><path class="b" d="M0 40.5H18C36.7 40.5 33.3 34 52 34C66.3 34 63.7 37.25 78 37.25H100V42.25H78C63.7 42.25 66.3 35.7 52 35.7C33.3 35.7 36.7 48.5 18 48.5H0Z"/><path class="b" d="M0 53H18C36.7 53 33.3 36.5 52 36.5C66.3 36.5 63.7 45 78 45H100V52H78C63.7 52 66.3 42 52 42C33.3 42 36.7 64 18 64H0Z"/></svg><span class="brand-name">bottleneck</span></a>
     <nav class="nav" aria-label="Sections"><a href="../index.html">Journal</a><a href="../map.html">Map</a><a href="../theses.html" aria-current="page">Theses</a><a href="../portfolio.html">Portfolio</a><a href="../calendar.html">Calendar</a></nav>
+    <button type="button" class="icon-btn find-btn" id="findBtn" aria-label="Search" aria-keyshortcuts="/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8 17.4 17.4"/></svg></button>
   </div>
   <div class="progress" id="progress" hidden aria-hidden="true"><svg></svg></div>
 </header>
 <main id="main">
-<div class="view"><div class="wrap" id="root"></div><noscript><div class="wrap"><p class="empty">This page needs JavaScript. <a class="more" href="../index.html">Read the journal</a></p></div></noscript></div>
+<div class="view"><div class="wrap" id="root"><a class="back" href="../theses.html"><span aria-hidden="true">←</span> Theses</a><div class="tp-head"><span class="tp-tkr">SNDK</span><h1 class="page-title"><span class="sq">Sandisk</span></h1><div class="tp-badges"><span class="status review">Under review</span><span class="conv-wrap">Conviction <span class="conv" title="Conviction: low" aria-label="Conviction low"><i class="on"></i><i class=""></i><i class=""></i></span></span><span class="asof">Memory &amp; storage</span><span class="asof">Held since Fall 2025</span></div></div><div class="kpi-strip"><div class="tile"><span class="label">Weight</span><span class="v">2.9%</span><span class="cap">Of the account</span></div><div class="tile"><span class="label">Vs. cost</span><span class="v up">+256.6%</span><span class="cap">Brokerage cost basis</span></div><div class="tile"><span class="label">Stock in 2026</span><span class="v up">+225%</span><span class="cap">Through Dec 17</span></div><div class="tile"><span class="label">Since first post</span><span class="v down">−13%</span><span class="cap">Apr 15, 2026</span></div></div><div class="tp-grid"><section class="card tp-block"><h2 class="label">The thesis</h2><p>Flash storage for AI data centers in a disciplined market. A cyclical I've already trimmed hard.</p></section><section class="card tp-block"><h2 class="label">What would change my mind</h2><p>Flash contract prices turning down. One benchmark fell 8% in November, its first drop in 23 months.</p></section></div><section class="card"><div class="card-head"><div><h2 class="card-title">SNDK in 2026</h2><p class="card-sub">Dots are posts. Arrows are my buys and sales.</p></div></div><div class="chart" id="tpChart" tabindex="0" role="img" aria-label="Price change for SNDK with my trades and posts marked"></div></section><section class="card"><div class="card-head"><h2 class="card-title">Posts and trades</h2></div><ul class="tline"><li><span class="d">Dec 18</span><span><a href="../posts/2026-12-18-micron-slower.html">Micron's price increases are slowing</a></span><span></span></li><li><span class="d">Nov 28</span><span><a href="../posts/2026-11-28-memory-crack.html">The first crack in memory</a></span><span class="since up">+13% since</span></li><li><span class="d">Aug 21</span><span><a href="../posts/2026-08-21-memory-cycle.html">How long can the memory boom last?</a></span><span class="since down">−52% since</span></li><li><span class="d">Aug 07</span><span><a href="../posts/2026-08-07-earnings-check.html">Earnings check</a></span><span class="since down">−36% since</span></li><li><span class="d">Jul 31</span><span><a href="../posts/2026-07-31-worst-month.html">Chips' worst month since 2008</a></span><span class="since down">−36% since</span></li><li><span class="d">Jul 22</span><span><a href="../posts/2026-07-22-chip-selloff.html">What's behind the chip selloff</a></span><span class="since down">−52% since</span></li><li><span class="d">Jun 26</span><span><a href="../posts/2026-06-26-selling-notes.html">Notes on selling</a></span><span class="since down">−63% since</span></li><li><span class="d">Jun 08</span><span><span class="trade sell">Trimmed SNDK</span></span><span></span></li><li><span class="d">Jun 05</span><span><span class="trade sell">Trimmed SNDK</span></span><span></span></li><li><span class="d">May 01</span><span><a href="../posts/2026-05-01-sndk.html">Why I own SNDK</a></span><span class="since down">−35% since</span></li><li><span class="d">Apr 15</span><span><a href="../posts/2026-04-15-memory.html">How the memory industry works</a></span><span class="since down">−13% since</span></li><li><span class="d">Feb 04</span><span><span class="trade sell">Trimmed SNDK</span></span><span></span></li><li><span class="d">Jan 07</span><span><span class="trade sell">Trimmed SNDK</span></span><span></span></li></ul></section></div></div>
 </main>
 <footer class="site-foot">
   <div class="wrap foot-row">
     <span><strong>Bottleneck</strong> &middot; Percentages only, never dollar amounts.</span>
-    <span>A personal journal, not investment advice.</span>
+    <span class="foot-end">A personal journal, not investment advice.<button type="button" class="icon-btn" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path class="half" d="M10 3a7 7 0 0 1 0 14z"/></svg></button></span>
   </div>
 </footer>
 <script>var PAGE="thesis",ROOT="../",ARG="SNDK";</script>
-<script src="../assets/data.js?v=b33184d7"></script>
-<script src="../assets/posts.js?v=4f013634"></script>
-<script src="../assets/app.js?v=809a772a"></script>
+<script src="../assets/data.js"></script>
+<script src="../assets/posts.js"></script>
+<script src="../assets/app.js" onerror="bnFail(1)"></script>
 </body>
 </html>

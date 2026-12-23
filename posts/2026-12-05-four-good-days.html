@@ -20,19 +20,25 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="Bottleneck" href="../feed.xml">
-<meta name="theme-color" content="#2448D8">
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=t==="dark"?"#0D1015":"#F4F5F7"})}}catch(e){}</script>
 <script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=f27967cb">
+<script>function bnFail(all){var h=document.documentElement,n=document.querySelector("#timeline noscript"),t=document.getElementById("tl");h.classList.add("nodata");h.classList.remove("anim");if(all)h.classList.remove("js");if(n&&t&&!t.innerHTML)t.innerHTML=n.textContent}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Four good days, then Friday","description":"Marvell delivered and the account rose 16% in four days. Then weak jobs, an OpenAI report and an Nvidia filing delay took more than half of it back.","datePublished":"2026-12-05","url":"https://bottleneck.blog/posts/2026-12-05-four-good-days","mainEntityOfPage":"https://bottleneck.blog/posts/2026-12-05-four-good-days","image":"https://bottleneck.blog/og/2026-12-05-four-good-days.png","author":{"@type":"Organization","name":"Bottleneck","url":"https://bottleneck.blog/"},"publisher":{"@type":"Organization","name":"Bottleneck","logo":{"@type":"ImageObject","url":"https://bottleneck.blog/logo-180.png"}}}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="../index.html" aria-label="Bottleneck home"><svg class="mark" viewBox="0 0 100 64" aria-hidden="true"><path class="b" d="M0 0H18C36.7 0 33.3 22 52 22C66.3 22 63.7 12 78 12H100V19H78C63.7 19 66.3 27.5 52 27.5C33.3 27.5 36.7 11 18 11H0Z"/><path class="b" d="M0 15.5H18C36.7 15.5 33.3 28.3 52 28.3C66.3 28.3 63.7 21.75 78 21.75H100V26.75H78C63.7 26.75 66.3 30 52 30C33.3 30 36.7 23.5 18 23.5H0Z"/><path class="c" d="M0 28H18C36.7 28 33.3 30.8 52 30.8C66.3 30.8 63.7 29.5 78 29.5H100V34.5H78C63.7 34.5 66.3 33.2 52 33.2C33.3 33.2 36.7 36 18 36H0Z"/><path class="b" d="M0 40.5H18C36.7 40.5 33.3 34 52 34C66.3 34 63.7 37.25 78 37.25H100V42.25H78C63.7 42.25 66.3 35.7 52 35.7C33.3 35.7 36.7 48.5 18 48.5H0Z"/><path class="b" d="M0 53H18C36.7 53 33.3 36.5 52 36.5C66.3 36.5 63.7 45 78 45H100V52H78C63.7 52 66.3 42 52 42C33.3 42 36.7 64 18 64H0Z"/></svg><span class="brand-name">bottleneck</span></a>
     <nav class="nav" aria-label="Sections"><a href="../index.html" aria-current="page">Journal</a><a href="../map.html">Map</a><a href="../theses.html">Theses</a><a href="../portfolio.html">Portfolio</a><a href="../calendar.html">Calendar</a></nav>
+    <button type="button" class="icon-btn find-btn" id="findBtn" aria-label="Search" aria-keyshortcuts="/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8 17.4 17.4"/></svg></button>
   </div>
   <div class="progress" id="progress" hidden aria-hidden="true"><svg></svg></div>
 </header>
@@ -45,30 +51,30 @@
 <p class="post-dek">Marvell delivered and the account rose 16% in four days. Then weak jobs, an OpenAI report and an Nvidia filing delay took more than half of it back.</p>
 <div class="prose">
 <p>My account rose about 16% from Monday through Thursday, then fell 8% on Friday. For the week it's still up about 6%.</p>
-<h3>Marvell delivered</h3>
-<p>Marvell reported on Tuesday. Revenue rose 52% from a year ago, data center sales hit a record, and it forecast a stronger next quarter. It also raised its target for next fiscal year to more than $22 billion in revenue and said it expects the Lumentum deal to close in 2027. After two reports where the stock fell on good news, this one held: Marvell rose about 5% over the next two days. My call, a beat and a higher outlook, was right.</p>
-<h3>Huang's hearing</h3>
-<p>On Thursday Jensen Huang told the Senate Banking Committee that Nvidia has always followed US export rules and hasn't knowingly sold chips to anyone diverting them to China. Senators from both parties sounded skeptical. No new export limits came out of it, but Nvidia slipped about 1% that day, so my call was only partly right.</p>
-<h3>Friday</h3>
+<h2>Marvell delivered</h2>
+<p><a class="ref" href="../thesis/MRVL.html" data-t="MRVL">Marvell</a> reported on Tuesday. Revenue rose 52% from a year ago, data center sales hit a record, and it forecast a stronger next quarter. It also raised its target for next fiscal year to more than $22 billion in revenue and said it expects the <a class="ref" href="../thesis/LITE.html" data-t="LITE">Lumentum</a> deal to close in 2027. After two reports where the stock fell on good news, this one held: Marvell rose about 5% over the next two days. My call, a beat and a higher outlook, was right.</p>
+<h2>Huang's hearing</h2>
+<p>On Thursday Jensen Huang told the Senate Banking Committee that <a class="ref" href="../thesis/NVDA.html" data-t="NVDA">Nvidia</a> has always followed US export rules and hasn't knowingly sold chips to anyone diverting them to China. Senators from both parties sounded skeptical. No new export limits came out of it, but Nvidia slipped about 1% that day, so my call was only partly right.</p>
+<h2>Friday</h2>
 <ul><li><strong>Jobs:</strong> the economy lost about 6,000 jobs in November, against forecasts for a gain of about 86,000, and earlier months were revised down. My call of more than 100,000 was wrong.</li><li><strong>OpenAI:</strong> the Wall Street Journal reported that its annualized revenue was about $50 billion at the end of November, flat since September and nearly 20% below its own plan. In October I wrote off a similar number as mostly accounting. Two months of no growth is harder to wave away.</li><li><strong>Nvidia:</strong> a report said it would miss the deadline for its quarterly SEC filing. It fell about 8%, and chip stocks about 6%.</li></ul>
 <p>Weak hiring would usually make the Fed wait, but traders still see a hike on Wednesday as nearly certain, because inflation is the bigger worry.</p>
-<h3>Bloom Energy</h3>
-<p>The best news for me this week was a report that SpaceX filed to use about 4.3 gigawatts of Bloom fuel cells at an AI data center. It's a permit filing, not an order, and Bloom hasn't confirmed it. The stock rose about 32% for the week, and it's the clearest sign yet that my power thesis is being priced in.</p>
-<h3>Where things stand</h3>
-<p>The account is about 10% below the total money I've put in. On a time-weighted basis it's up about 22% for 2026, against 7% for the S&amp;P 500 and 22% for the semiconductor ETF. Cash is about 6%. I made no trades.</p>
-<p>Wednesday is the biggest day of the month: the Fed at 2 p.m. and Broadcom after the close. If Broadcom confirms Google's chip cut, my sell signal has fired.</p>
+<h2>Bloom Energy</h2>
+<p>The best news for me this week was a report that SpaceX filed to use about 4.3 <span class="term" role="button" tabindex="0" data-d="A billion watts. A large nuclear reactor makes about one.">gigawatts</span> of Bloom <span class="term" role="button" tabindex="0" data-d="A device that makes electricity from gas or hydrogen without burning it.">fuel cells</span> at an AI data center. It's a permit filing, not an order, and Bloom hasn't confirmed it. The stock rose about 32% for the week, and it's the clearest sign yet that my power thesis is being priced in.</p>
+<h2>Where things stand</h2>
+<p>The account is about 10% below the total money I've put in. On a <span class="term" role="button" tabindex="0" data-d="A return that leaves out the effect of adding or taking out money, so it can be compared with an index.">time-weighted</span> basis it's up about 22% for 2026, against 7% for the S&amp;P 500 and 22% for the <span class="term" role="button" tabindex="0" data-d="A fund that holds about 25 large chip stocks. Its ticker is SMH.">semiconductor ETF</span>. Cash is about 6%. I made no trades.</p>
+<p>Wednesday is the biggest day of the month: the Fed at 2 p.m. and <a class="ref" href="../thesis/AVGO.html" data-t="AVGO">Broadcom</a> after the close. If Broadcom confirms Google's chip cut, my sell signal has fired.</p>
 </div>
 </article>
-<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/MRVL.html">MRVL</a><a class="chip" href="../thesis/LITE.html">LITE</a><a class="chip" href="../thesis/NVDA.html">NVDA</a><a class="chip" href="../thesis/BE.html">BE</a></div><nav class="pager" aria-label="More posts"><a class="prev" href="2026-12-01-november-review.html"><span class="label dir">&larr; Older</span><span class="pt">November review</span></a><a class="next" href="2026-12-06-bitcoin-quantum.html"><span class="label dir">Newer &rarr;</span><span class="pt">Bitcoin&#x27;s fall and the quantum question</span></a></nav></div>
+<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/MRVL.html" data-t="MRVL">MRVL</a><a class="chip" href="../thesis/LITE.html" data-t="LITE">LITE</a><a class="chip" href="../thesis/NVDA.html" data-t="NVDA">NVDA</a><a class="chip" href="../thesis/BE.html" data-t="BE">BE</a></div><nav class="pager" aria-label="More posts"><a class="prev" href="2026-12-01-november-review.html"><span class="label dir">&larr; Older</span><span class="pt">November review</span></a><a class="next" href="2026-12-06-bitcoin-quantum.html"><span class="label dir">Newer &rarr;</span><span class="pt">Bitcoin&#x27;s fall and the quantum question</span></a></nav></div>
 </div></div>
 </main>
 <footer class="site-foot">
   <div class="wrap foot-row">
     <span><strong>Bottleneck</strong> &middot; Percentages only, never dollar amounts.</span>
-    <span>A personal journal, not investment advice.</span>
+    <span class="foot-end">A personal journal, not investment advice.<button type="button" class="icon-btn" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path class="half" d="M10 3a7 7 0 0 1 0 14z"/></svg></button></span>
   </div>
 </footer>
 <script>var PAGE="post",ROOT="../",ARG="p-2026-12-05-four-good-days";</script>
-<script src="../assets/app.js?v=809a772a"></script>
+<script src="../assets/app.js" onerror="bnFail(1)"></script>
 </body>
 </html>

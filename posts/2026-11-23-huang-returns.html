@@ -20,20 +20,26 @@
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="Bottleneck" href="../feed.xml">
-<meta name="theme-color" content="#2448D8">
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=t==="dark"?"#0D1015":"#F4F5F7"})}}catch(e){}</script>
 <script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Outfit:wght@600&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=f27967cb">
-<link rel="stylesheet" href="../assets/photo.css?v=2f16f0f1">
+<script>function bnFail(all){var h=document.documentElement,n=document.querySelector("#timeline noscript"),t=document.getElementById("tl");h.classList.add("nodata");h.classList.remove("anim");if(all)h.classList.remove("js");if(n&&t&&!t.innerHTML)t.innerHTML=n.textContent}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/photo.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Jensen Huang is back","description":"Nvidia reinstated its CEO, chip stocks jumped 15%, and my account erased Friday's loss in one day.","datePublished":"2026-11-23","url":"https://bottleneck.blog/posts/2026-11-23-huang-returns","mainEntityOfPage":"https://bottleneck.blog/posts/2026-11-23-huang-returns","image":"https://bottleneck.blog/og/2026-11-23-huang-returns.png","author":{"@type":"Organization","name":"Bottleneck","url":"https://bottleneck.blog/"},"publisher":{"@type":"Organization","name":"Bottleneck","logo":{"@type":"ImageObject","url":"https://bottleneck.blog/logo-180.png"}}}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
     <a class="brand" href="../index.html" aria-label="Bottleneck home"><svg class="mark" viewBox="0 0 100 64" aria-hidden="true"><path class="b" d="M0 0H18C36.7 0 33.3 22 52 22C66.3 22 63.7 12 78 12H100V19H78C63.7 19 66.3 27.5 52 27.5C33.3 27.5 36.7 11 18 11H0Z"/><path class="b" d="M0 15.5H18C36.7 15.5 33.3 28.3 52 28.3C66.3 28.3 63.7 21.75 78 21.75H100V26.75H78C63.7 26.75 66.3 30 52 30C33.3 30 36.7 23.5 18 23.5H0Z"/><path class="c" d="M0 28H18C36.7 28 33.3 30.8 52 30.8C66.3 30.8 63.7 29.5 78 29.5H100V34.5H78C63.7 34.5 66.3 33.2 52 33.2C33.3 33.2 36.7 36 18 36H0Z"/><path class="b" d="M0 40.5H18C36.7 40.5 33.3 34 52 34C66.3 34 63.7 37.25 78 37.25H100V42.25H78C63.7 42.25 66.3 35.7 52 35.7C33.3 35.7 36.7 48.5 18 48.5H0Z"/><path class="b" d="M0 53H18C36.7 53 33.3 36.5 52 36.5C66.3 36.5 63.7 45 78 45H100V52H78C63.7 52 66.3 42 52 42C33.3 42 36.7 64 18 64H0Z"/></svg><span class="brand-name">bottleneck</span></a>
     <nav class="nav" aria-label="Sections"><a href="../index.html" aria-current="page">Journal</a><a href="../map.html">Map</a><a href="../theses.html">Theses</a><a href="../portfolio.html">Portfolio</a><a href="../calendar.html">Calendar</a></nav>
+    <button type="button" class="icon-btn find-btn" id="findBtn" aria-label="Search" aria-keyshortcuts="/"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"/><path d="M12.8 12.8 17.4 17.4"/></svg></button>
   </div>
   <div class="progress" id="progress" hidden aria-hidden="true"><svg></svg></div>
 </header>
@@ -45,29 +51,29 @@
 <h1 class="post-title"><span class="sq">Jensen Huang is back</span></h1>
 <p class="post-dek">Nvidia reinstated its CEO, chip stocks jumped 15%, and my account erased Friday&#x27;s loss in one day.</p>
 <div class="prose">
-<p>Eleven days after he resigned, Jensen Huang is Nvidia's CEO again. The board voted unanimously to reinstate him as CEO and as a director, saying it was satisfied with his candor and his ability to lead. Nvidia said it took input from senior levels of the U.S. government and concluded his return poses no national security risk. Reports say President Trump pushed the board to reverse course.</p>
-<figure class="photo"><img src="../photos/2026-11-23-huang-returns.jpg" width="1280" height="960" alt="Jensen Huang in a black leather jacket, seated in front of a whiteboard" loading="lazy" decoding="async"><figcaption>Jensen Huang at Stanford University, April 2026. Photo: <a href="https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_035.jpg" rel="noopener">Anders Eidesvik</a>, <a href="https://creativecommons.org/licenses/by/4.0" rel="license noopener">CC BY 4.0</a></figcaption></figure>
+<p>Eleven days after he resigned, Jensen Huang is <a class="ref" href="../thesis/NVDA.html" data-t="NVDA">Nvidia</a>'s CEO again. The board voted unanimously to reinstate him as CEO and as a director, saying it was satisfied with his candor and his ability to lead. Nvidia said it took input from senior levels of the U.S. government and concluded his return poses no national security risk. Reports say President Trump pushed the board to reverse course.</p>
+<figure class="photo"><img src="../photos/2026-11-23-huang-returns.jpg" srcset="../photos/2026-11-23-huang-returns-640.jpg 640w, ../photos/2026-11-23-huang-returns.jpg 1280w" sizes="(max-width: 760px) calc(100vw - 32px), 700px" width="1280" height="960" alt="Jensen Huang in a black leather jacket, seated in front of a whiteboard" loading="lazy" decoding="async"><figcaption>Jensen Huang at Stanford University, April 2026. Photo: <a href="https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_035.jpg" rel="noopener">Anders Eidesvik</a>, <a href="https://creativecommons.org/licenses/by/4.0" rel="license noopener">CC BY 4.0</a></figcaption></figure>
 <p>The conditions matter. Nvidia will hire a new chief compliance officer and keep cooperating with government investigations. Huang is scheduled to testify before a Senate Banking Committee panel in December, and the reported SEC probe is still open.</p>
 <p>The market didn't wait for details. Nvidia rose about 31%, chip stocks about 15% and the S&amp;P 500 almost 5%. My account rose about 17%, its second-best day this year after July 30, and more than made back Friday's loss.</p>
-<h3>The global picture</h3>
+<h2>The global picture</h2>
 <p>Oil has fallen about a fifth this month. After his party lost Congress, President Trump held off renewed strikes on Iran, and today he signaled more time for diplomacy. Iran's weekend attack on Bahrain shows the war isn't over. Brent is now below $90, down from about $115 at the end of October. Cheaper oil helps inflation, but traders still expect the Fed to hike on December 9.</p>
-<h3>Where things stand</h3>
-<p>One great day doesn't undo a terrible month. The account is about 12% below the total money I've put in. On a time-weighted basis it's down about 21% in November and up about 19% for 2026, against 6% for the S&amp;P 500 and 28% for the semiconductor ETF. Cash is about 6%, across 17 positions.</p>
+<h2>Where things stand</h2>
+<p>One great day doesn't undo a terrible month. The account is about 12% below the total money I've put in. On a <span class="term" role="button" tabindex="0" data-d="A return that leaves out the effect of adding or taking out money, so it can be compared with an index.">time-weighted</span> basis it's down about 21% in November and up about 19% for 2026, against 6% for the S&amp;P 500 and 28% for the <span class="term" role="button" tabindex="0" data-d="A fund that holds about 25 large chip stocks. Its ticker is SMH.">semiconductor ETF</span>. Cash is about 6%, across 17 positions.</p>
 <ul><li>Optics: 27%</li><li>Memory and storage: 21%</li><li>Compute and sites: 21%</li><li>Chips and networking: 13%</li><li>Power and cooling: 7%</li><li>Defense, space and minerals: 5%</li><li>Cash: 6%</li></ul>
 <p>Compute and sites drifted just above the 20% cap I set in October, because those stocks fell less than the rest. I haven't added to them.</p>
-<p>Huang's return settles the leadership question. It doesn't settle the investigations, the funding worries or Google's chip orders. Before I buy anything else, I want cash back above my 10% floor. The dates that matter: China's antimony export-ban pause ends Friday, then the jobs report on December 4, the Fed and Broadcom's earnings on December 9, and inflation data on December 10.</p>
+<p>Huang's return settles the leadership question. It doesn't settle the investigations, the funding worries or Google's chip orders. Before I buy anything else, I want cash back above my 10% floor. The dates that matter: China's antimony export-ban pause ends Friday, then the jobs report on December 4, the Fed and <a class="ref" href="../thesis/AVGO.html" data-t="AVGO">Broadcom</a>'s earnings on December 9, and inflation data on December 10.</p>
 </div>
 </article>
-<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/NVDA.html">NVDA</a></div><nav class="pager" aria-label="More posts"><a class="prev" href="2026-11-20-ai-trade-breaks.html"><span class="label dir">&larr; Older</span><span class="pt">The day the AI trade broke</span></a><a class="next" href="2026-11-28-memory-crack.html"><span class="label dir">Newer &rarr;</span><span class="pt">The first crack in memory</span></a></nav></div>
+<div class="post-foot"><div class="chips" aria-label="Tickers in this post"><a class="chip" href="../thesis/NVDA.html" data-t="NVDA">NVDA</a></div><nav class="pager" aria-label="More posts"><a class="prev" href="2026-11-20-ai-trade-breaks.html"><span class="label dir">&larr; Older</span><span class="pt">The day the AI trade broke</span></a><a class="next" href="2026-11-28-memory-crack.html"><span class="label dir">Newer &rarr;</span><span class="pt">The first crack in memory</span></a></nav></div>
 </div></div>
 </main>
 <footer class="site-foot">
   <div class="wrap foot-row">
     <span><strong>Bottleneck</strong> &middot; Percentages only, never dollar amounts.</span>
-    <span>A personal journal, not investment advice.</span>
+    <span class="foot-end">A personal journal, not investment advice.<button type="button" class="icon-btn" id="themeBtn" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path class="half" d="M10 3a7 7 0 0 1 0 14z"/></svg></button></span>
   </div>
 </footer>
 <script>var PAGE="post",ROOT="../",ARG="p-2026-11-23-huang-returns";</script>
-<script src="../assets/app.js?v=809a772a"></script>
+<script src="../assets/app.js" onerror="bnFail(1)"></script>
 </body>
 </html>
